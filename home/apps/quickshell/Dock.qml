@@ -15,10 +15,7 @@ import Quickshell.Widgets
 Scope {
     id: root
 
-    // The user's list in users/ (DOCK_APPS) seeds the state file on a fresh
-    // profile; after that the file holds the pinned list
-    readonly property var seed: (Quickshell.env("DOCK_APPS") || "").split(",").filter(id => id)
-    property var pinned: seed
+    property var pinned: []
     readonly property var windows: ToplevelManager.toplevels.values
     readonly property var running: windows.map(w => appKey(w)).filter((key, i, keys) => keys.indexOf(key) === i)
     readonly property var unpinned: running.filter(key => !pinned.includes(key))
@@ -84,11 +81,6 @@ Scope {
         // Missing on a fresh profile, which is expected
         printErrors: false
         onLoaded: root.pinned = Array.from(dockState.pinned)
-        // Written once the failed read has finished
-        onLoadFailed: error => {
-            if (error === FileViewError.FileNotFound)
-                Qt.callLater(root.setPinned, root.seed);
-        }
 
         JsonAdapter {
             id: dockState
