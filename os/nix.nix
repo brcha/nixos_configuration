@@ -8,7 +8,7 @@
       allowUnfree = true;
     };
     overlays = [
-      flake.inputs.self.overlays.unstable
+      flake.inputs.self.overlays.default
     ];
   };
 

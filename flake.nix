@@ -113,8 +113,8 @@
         };
       };
 
-      # includes unstable packages as pkgs.unstable in the pkgs argument to modules
-      flake.overlays.unstable = (final: prev: {
+      flake.overlays.default = (final: prev: {
+        # includes unstable packages as pkgs.unstable in the pkgs argument to modules
         unstable = import inputs.nixpkgs-unstable {
           system = prev.stdenv.hostPlatform.system;
           config = prev.config;
