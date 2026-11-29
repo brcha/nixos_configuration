@@ -9,7 +9,7 @@ PopupWindow {
 
     property Item target: null
     property string text: ""
-    // Above the window instead (the dock at the bottom edge)
+    // Above the item instead (the dock at the bottom edge)
     property bool above: false
 
     function show(item, text): void {
@@ -33,14 +33,13 @@ PopupWindow {
         interval: 500
         // Placed when it appears, since a dock icon grows and moves after the hover
         // starts. Anchored to the bar window with the item's rectangle: changing
-        // anchor.item at run time crashes Quickshell 0.3.0. Above an item, it shows
-        // above the window, which the dock sizes for its largest icon.
+        // anchor.item at run time crashes Quickshell 0.3.0.
         onTriggered: {
             if (!root.target || root.text === "")
                 return;
             const pos = root.target.mapToItem(null, 0, 0);
             root.anchor.rect.x = pos.x;
-            root.anchor.rect.y = root.above ? 0 : pos.y;
+            root.anchor.rect.y = pos.y;
             root.anchor.rect.width = root.target.width;
             root.anchor.rect.height = root.above ? 1 : root.target.height + 6;
             root.visible = true;

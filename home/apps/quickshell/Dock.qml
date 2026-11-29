@@ -8,10 +8,12 @@ import Quickshell.Widgets
 
 // The dock at the bottom edge of every screen: the Vicinae launcher, the pinned
 // applications, a separator, and the running applications that are not pinned,
-// with a dot per window, up to three. Icons near the pointer grow; icons can be
-// dragged to a new place, and a running one dragged among the pinned ones is
-// pinned. A right click opens the application's menu, a card that grows out of
-// the dock.
+// with a dot per window up to three, and a line for more. Icons near the pointer
+// grow; icons can be dragged to a new place, and a running one dragged among the
+// pinned ones is pinned. A right click opens the application's menu, a card that
+// grows out of the dock. Hovering an application with several windows fans out
+// a live picture of each in an arc above its icon; a click on one focuses that
+// window.
 Scope {
     id: root
 
@@ -97,6 +99,8 @@ Scope {
         property real size: Theme.dockIconSize
         // Moves the icon off its place while it, or one next to it, is dragged
         property real shift: 0
+        // Its windows are spread above it, which take the tooltip's place
+        property bool spread: false
         // Read again once the desktop entries are loaded (see appKey)
         readonly property var entry: {
             DesktopEntries.applications.values;
@@ -108,6 +112,10 @@ Scope {
         signal dragMoved(real dx)
         signal dragEnded
         signal menuRequested
+        signal hoverChanged(bool hovered)
+
+        onSpreadChanged: if (spread)
+            tooltipWindow?.hide(face)
 
         implicitWidth: size + 12
         implicitHeight: Theme.dockHeight + Theme.dockMagnifiedSize - Theme.dockIconSize
@@ -141,6 +149,7 @@ Scope {
                 source: Quickshell.iconPath(app.entry?.icon ?? "", "application-x-executable")
             }
 
+            // A dot per window up to three; more get a line under the icon
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
@@ -148,7 +157,7 @@ Scope {
                 spacing: 3
 
                 Repeater {
-                    model: Math.min(3, app.windowCount)
+                    model: app.windowCount > 3 ? 0 : app.windowCount
 
                     Rectangle {
                         width: 5
@@ -159,12 +168,24 @@ Scope {
                 }
             }
 
+            Rectangle {
+                visible: app.windowCount > 3
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 3
+                width: app.size * 0.75
+                height: 3
+                radius: 1.5
+                color: Theme.accent
+            }
+
             HoverHandler {
                 onHoveredChanged: {
-                    if (hovered)
+                    if (hovered && !app.spread)
                         app.tooltipWindow?.show(face, app.entry?.name ?? app.appId);
                     else
                         app.tooltipWindow?.hide(face);
+                    app.hoverChanged(hovered);
                 }
             }
 
@@ -331,6 +352,66 @@ Scope {
                 return { x, b0, b1, atLeft: false, atRight: false };
             }
 
+            // The windows of spreadApp fan out above its icon (spreadIcon) in an
+            // arc: on a circle around the magnified icon's centre, the middle one
+            // straight up. spreadFor stays set while the arc folds back.
+            property string hoverApp: ""
+            property Item hoverIcon: null
+            property string spreadApp: ""
+            property string spreadFor: ""
+            property Item spreadIcon: null
+            property real spreadReveal: spreadApp !== "" ? 1 : 0
+            readonly property var spreadWindows: spreadFor !== "" ? root.windowsOf(spreadFor) : []
+            readonly property real tileSize: Theme.dockMagnifiedSize
+            readonly property real arcCentreX: spreadIcon ? icons.x + spreadIcon.x + spreadIcon.width / 2 : 0
+            readonly property real arcCentreY: height - (Theme.dockHeight - Theme.dockIconSize) / 2 - Theme.dockMagnifiedSize / 2
+            // From the window's bottom edge to the top of the arc; not from height,
+            // which grows with it
+            readonly property real arcHeight: (Theme.dockHeight - Theme.dockIconSize) / 2 + Theme.dockMagnifiedSize / 2 + arcRadius + tileSize / 2
+            // Grown until the outer tiles clear a magnified neighbour, so its hover
+            // does not take over
+            readonly property real arcRadius: {
+                const n = spreadWindows.length, lift = Theme.dockMagnifiedSize / 2 + 8 + tileSize / 2;
+                let r = 112;
+                while (n > 1 && r * Math.cos((n - 1) / 2 * arcStep(r)) < lift)
+                    r += 8;
+                return r;
+            }
+            readonly property real arcSpan: arcRadius * Math.sin((spreadWindows.length - 1) / 2 * arcStep(arcRadius)) + tileSize / 2
+            // Moves the fan back onto the screen near its edges
+            readonly property real arcShift: Math.max(arcSpan - arcCentreX, Math.min(0, width - arcCentreX - arcSpan))
+            readonly property real arcTop: height - arcHeight
+
+            // The angle between neighbouring tiles, which keeps them 8 px apart
+            function arcStep(r): real {
+                return 2 * Math.asin((tileSize + 8) / (2 * r));
+            }
+
+            function iconHover(appId, icon, hovered): void {
+                if (hovered) {
+                    hoverApp = appId;
+                    hoverIcon = icon;
+                } else if (hoverApp === appId) {
+                    hoverApp = "";
+                }
+                spreadDelay.restart();
+            }
+
+            // Opens over the hovered icon of an application with several windows;
+            // stays while the pointer is on its icon or the arc
+            function updateSpread(): void {
+                if (spreadApp !== "" && (arcHover.hovered || hoverApp === spreadApp))
+                    return;
+                if (hoverApp === "" || dragKind !== "" || menuApp !== "" || root.windowsOf(hoverApp).length < 2) {
+                    spreadApp = "";
+                    return;
+                }
+                Hyprland.refreshToplevels();
+                spreadIcon = hoverIcon;
+                spreadFor = hoverApp;
+                spreadApp = hoverApp;
+            }
+
             // Slot 0 is the launcher, then the pinned icons, the separator and the rest
             function baseLeft(k): real {
                 return baseRowX + k * slot + (k > pinnedCount ? separatorWidth : 0);
@@ -359,6 +440,7 @@ Scope {
             }
 
             function startDrag(kind, index): void {
+                spreadApp = "";
                 dragDx = 0;
                 dragIndex = index;
                 dragKind = kind;
@@ -375,6 +457,7 @@ Scope {
             }
 
             function toggleMenu(appId, icon): void {
+                spreadApp = "";
                 if (menuApp === appId) {
                     menuApp = "";
                     return;
@@ -402,13 +485,42 @@ Scope {
             onMenuRevealChanged: if (menuReveal === 0)
                 menuFor = ""
 
+            Behavior on spreadReveal {
+                NumberAnimation {
+                    duration: 200
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            onSpreadRevealChanged: if (spreadReveal === 0)
+                spreadFor = ""
+            // Folds when the application is down to one window, or its icon went
+            // (pinned or unpinned elsewhere).
+            // shortcut: the running icons are rebuilt whenever any window opens or
+            // closes, which also folds an unpinned application's arc; give the
+            // Repeaters stable models if that gets in the way
+            onSpreadWindowsChanged: if (spreadApp !== "" && spreadWindows.length < 2)
+                spreadApp = ""
+            onSpreadIconChanged: if (!spreadIcon)
+                spreadApp = ""
+            // A destroyed icon never reports that the pointer left it
+            onHoverIconChanged: if (!hoverIcon)
+                hoverApp = ""
+
+            Timer {
+                id: spreadDelay
+
+                interval: 300
+                onTriggered: dock.updateSpread()
+            }
+
             screen: modelData
             anchors.bottom: true
             anchors.left: true
             anchors.right: true
             // Room for the magnified icons from the start, so only they animate;
-            // grown once more while a menu shows
-            implicitHeight: Math.max(Theme.dockHeight + Theme.dockMagnifiedSize - Theme.dockIconSize, menuFor !== "" ? Theme.dockHeight + menuHeight + Theme.barFillet : 0)
+            // grown once more while a menu or an arc shows
+            implicitHeight: Math.max(Theme.dockHeight + Theme.dockMagnifiedSize - Theme.dockIconSize, menuFor !== "" ? Theme.dockHeight + menuHeight + Theme.barFillet : 0, spreadFor !== "" ? arcHeight + 8 : 0)
             exclusionMode: ExclusionMode.Ignore
             exclusiveZone: 0
             color: "transparent"
@@ -425,15 +537,15 @@ Scope {
             }
 
             // The dock takes input where it is shown, above it while icons are
-            // magnified, and on its menu; hidden, a 2 px strip at the bottom edge
-            // does, to bring it back
+            // magnified, and on its menu or arc; hidden, a 2 px strip at the bottom
+            // edge does, to bring it back
             mask: autoHide.shown ? dockMask : edgeMask
 
             Region {
                 id: dockMask
 
                 x: section.x
-                y: dock.magnify > 0 ? 0 : dock.height - Theme.dockHeight
+                y: dock.height - Theme.dockHeight - (dock.magnify > 0 ? Theme.dockMagnifiedSize - Theme.dockIconSize : 0)
                 width: section.width
                 height: dock.height - y
 
@@ -442,6 +554,10 @@ Scope {
                     y: section.y - dock.menuHeight
                     width: dock.menuFor !== "" ? dock.menuWidth : 0
                     height: dock.menuFor !== "" ? dock.menuHeight : 0
+                }
+
+                Region {
+                    item: dock.spreadFor !== "" ? arc : null
                 }
             }
 
@@ -459,7 +575,8 @@ Scope {
             HoverHandler {
                 id: dockHover
 
-                onPointChanged: if (hovered)
+                // Held while an arc is open, so its icon keeps its size and place
+                onPointChanged: if (hovered && dock.spreadApp === "")
                     dock.pointerX = point.position.x
             }
 
@@ -468,7 +585,7 @@ Scope {
 
                 empty: (dock.monitor?.activeWorkspace?.toplevels.values.length ?? 0) === 0
                 hovered: dockHover.hovered
-                keep: dock.dragKind !== "" || dock.menuApp !== ""
+                keep: dock.dragKind !== "" || dock.menuApp !== "" || dock.spreadApp !== ""
             }
 
             BarTooltip {
@@ -637,6 +754,8 @@ Scope {
                         onDragMoved: dx => dock.dragDx = dx
                         onDragEnded: dock.endDrag(appId)
                         onMenuRequested: dock.toggleMenu(appId, pinnedApp)
+                        spread: dock.spreadApp === appId
+                        onHoverChanged: hovered => dock.iconHover(appId, pinnedApp, hovered)
                     }
                 }
 
@@ -680,6 +799,68 @@ Scope {
                         onDragMoved: dx => dock.dragDx = dx
                         onDragEnded: dock.endDrag(appId)
                         onMenuRequested: dock.toggleMenu(appId, runningApp)
+                        spread: dock.spreadApp === appId
+                        onHoverChanged: hovered => dock.iconHover(appId, runningApp, hovered)
+                    }
+                }
+            }
+
+            // The arc's area reaches down to the icon, so the pointer can travel up
+            // to it. Its tiles, and with them their window captures, exist only
+            // while it is shown.
+            Item {
+                id: arc
+
+                x: dock.arcCentreX + dock.arcShift - dock.arcSpan
+                y: dock.arcTop
+                width: 2 * dock.arcSpan
+                height: dock.arcCentreY - Theme.dockMagnifiedSize / 2 - y
+                visible: dock.spreadFor !== ""
+
+                HoverHandler {
+                    id: arcHover
+
+                    onHoveredChanged: spreadDelay.restart()
+                }
+
+                Repeater {
+                    model: dock.spreadWindows
+
+                    // Grows out of the icon's centre to its place on the circle
+                    WindowThumb {
+                        id: tile
+
+                        required property var modelData
+                        required property int index
+                        readonly property real angle: (index - (dock.spreadWindows.length - 1) / 2) * dock.arcStep(dock.arcRadius)
+                        readonly property real centreX: dock.arcCentreX + dock.spreadReveal * (dock.arcShift + dock.arcRadius * Math.sin(angle)) - arc.x
+                        readonly property real centreY: dock.arcCentreY - dock.spreadReveal * dock.arcRadius * Math.cos(angle) - arc.y
+
+                        // Read again once Hyprland has matched the window
+                        toplevel: Array.from(Hyprland.toplevels.values).find(t => t.wayland === modelData) ?? null
+                        x: centreX - width / 2
+                        y: centreY - height / 2
+                        width: dock.tileSize
+                        height: dock.tileSize
+                        scale: dock.spreadReveal
+                        opacity: dock.spreadReveal
+
+                        HoverHandler {
+                            onHoveredChanged: {
+                                if (hovered)
+                                    tooltip.show(tile, tile.modelData.title || tile.modelData.appId);
+                                else
+                                    tooltip.hide(tile);
+                            }
+                        }
+
+                        TapHandler {
+                            onTapped: {
+                                tooltip.hide(tile);
+                                tile.modelData.activate();
+                                dock.spreadApp = "";
+                            }
+                        }
                     }
                 }
             }
