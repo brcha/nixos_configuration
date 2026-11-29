@@ -7,7 +7,7 @@ let
     let
       platformPkgs = import inputs.nixpkgs {
         inherit system;
-        overlays = [ self.overlays.unstable ];
+        overlays = [ self.overlays.default ];
         config.allowUnfree = true;
       };
     in
