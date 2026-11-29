@@ -13,7 +13,7 @@ import Quickshell.Widgets
 // pinned ones is pinned. A right click opens the application's menu, a card that
 // grows out of the dock. Hovering an application with several windows fans out
 // a live picture of each in an arc above its icon; a click on one focuses that
-// window.
+// window, a right click offers to close it.
 Scope {
     id: root
 
@@ -267,7 +267,9 @@ Scope {
             id: rowHover
         }
 
+        // Exclusive, so a tap does not reach an arc tile under the tile menu
         TapHandler {
+            gesturePolicy: TapHandler.ReleaseWithinBounds
             onTapped: row.activated()
         }
     }
@@ -368,6 +370,12 @@ Scope {
             property Item spreadIcon: null
             property real spreadReveal: spreadApp !== "" ? 1 : 0
             readonly property var spreadWindows: spreadFor !== "" ? root.windowsOf(spreadFor) : []
+            // spreadWindows is a new array whenever any window opens or closes
+            readonly property int spreadCount: spreadWindows.length
+            // The arc tile whose menu is open, and where it opened in the arc;
+            // the menu holds the arc open like the application menu holds the dock
+            property Toplevel tileMenuWindow: null
+            property point tileMenuAt
             readonly property real tileSize: Theme.dockMagnifiedSize
             readonly property real arcCentreX: spreadIcon ? icons.x + spreadIcon.x + spreadIcon.width / 2 : 0
             readonly property real arcCentreY: height - (Theme.dockHeight - Theme.dockIconSize) / 2 - Theme.dockMagnifiedSize / 2
@@ -406,7 +414,7 @@ Scope {
             // Opens over the hovered icon of an application with several windows;
             // stays while the pointer is on its icon or the arc
             function updateSpread(): void {
-                if (spreadApp !== "" && (arcHover.hovered || hoverApp === spreadApp))
+                if (spreadApp !== "" && (tileMenuWindow || arcHover.hovered || hoverApp === spreadApp))
                     return;
                 if (hoverApp === "" || dragKind !== "" || menuApp !== "" || root.windowsOf(hoverApp).length < 2) {
                     spreadApp = "";
@@ -474,6 +482,12 @@ Scope {
                 menuColumn.forceActiveFocus();
             }
 
+            // The arc then folds unless the pointer is still on it
+            function closeTileMenu(): void {
+                tileMenuWindow = null;
+                spreadDelay.restart();
+            }
+
             Behavior on magnify {
                 NumberAnimation {
                     duration: 150
@@ -500,6 +514,11 @@ Scope {
 
             onSpreadRevealChanged: if (spreadReveal === 0)
                 spreadFor = ""
+            onSpreadAppChanged: if (spreadApp === "")
+                tileMenuWindow = null
+            // The tiles move, so the menu could end up over another window
+            onSpreadCountChanged: if (tileMenuWindow)
+                closeTileMenu()
             // Folds when the application is down to one window, or its icon went
             // (pinned or unpinned elsewhere).
             // shortcut: the running icons are rebuilt whenever any window opens or
@@ -533,13 +552,17 @@ Scope {
 
             WlrLayershell.namespace: "quickshell-dock"
             WlrLayershell.layer: WlrLayer.Top
-            // Esc closes the menu
-            WlrLayershell.keyboardFocus: menuApp !== "" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            // Esc closes the menus
+            WlrLayershell.keyboardFocus: menuApp !== "" || tileMenuWindow ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             HyprlandFocusGrab {
                 windows: [dock]
-                active: dock.menuApp !== ""
-                onCleared: dock.menuApp = ""
+                active: dock.menuApp !== "" || dock.tileMenuWindow !== null
+                onCleared: {
+                    dock.menuApp = "";
+                    if (dock.tileMenuWindow)
+                        dock.closeTileMenu();
+                }
             }
 
             // The dock takes input where it is shown, above it while icons are
@@ -864,11 +887,55 @@ Scope {
                             }
                         }
 
+                        // Left click focuses the window; right click opens or closes
+                        // its menu
                         TapHandler {
-                            onTapped: {
-                                tooltip.hide(tile);
-                                tile.modelData.activate();
-                                dock.spreadApp = "";
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onTapped: (point, pressed) => {
+                                if (pressed === Qt.LeftButton) {
+                                    tooltip.hide(tile);
+                                    tile.modelData.activate();
+                                    dock.spreadApp = "";
+                                } else if (dock.tileMenuWindow === tile.modelData) {
+                                    dock.closeTileMenu();
+                                } else {
+                                    dock.tileMenuAt = tile.mapToItem(arc, point.position.x, point.position.y);
+                                    dock.tileMenuWindow = tile.modelData;
+                                    tileMenuColumn.forceActiveFocus();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // At the pointer, kept inside the arc and with it inside the input
+                // mask, over the tiles
+                Rectangle {
+                    visible: dock.tileMenuWindow !== null
+                    z: 1
+                    x: Math.max(0, Math.min(arc.width - width, dock.tileMenuAt.x))
+                    y: Math.max(0, Math.min(arc.height - height, dock.tileMenuAt.y))
+                    width: Math.max(96, tileMenuColumn.implicitWidth) + 2 * 4
+                    height: tileMenuColumn.implicitHeight + 2 * 4
+                    radius: 6
+                    color: Theme.background
+                    border.color: Theme.accent
+                    border.width: 1
+
+                    ColumnLayout {
+                        id: tileMenuColumn
+
+                        x: 4
+                        y: 4
+                        width: parent.width - 2 * 4
+                        spacing: 0
+                        Keys.onEscapePressed: dock.closeTileMenu()
+
+                        MenuRow {
+                            text: "Close"
+                            onActivated: {
+                                dock.tileMenuWindow?.close();
+                                dock.closeTileMenu();
                             }
                         }
                     }
