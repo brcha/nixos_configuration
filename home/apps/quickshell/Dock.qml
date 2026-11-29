@@ -517,7 +517,8 @@ Scope {
             onSpreadAppChanged: if (spreadApp === "")
                 tileMenuWindow = null
             // The tiles move, so the menu could end up over another window
-            onSpreadCountChanged: tileMenuWindow = null
+            onSpreadCountChanged: if (tileMenuWindow)
+                closeTileMenu()
             // Folds when the application is down to one window, or its icon went
             // (pinned or unpinned elsewhere).
             // shortcut: the running icons are rebuilt whenever any window opens or
