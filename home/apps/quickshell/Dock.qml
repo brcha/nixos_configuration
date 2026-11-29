@@ -106,7 +106,11 @@ Scope {
             DesktopEntries.applications.values;
             return DesktopEntries.byId(appId) ?? DesktopEntries.heuristicLookup(appId);
         }
-        readonly property int windowCount: root.windowsOf(appId).length
+        readonly property var appWindows: root.windowsOf(appId)
+        readonly property int windowCount: appWindows.length
+        // The window's title while there is one window; with more, the arc shows
+        // the titles
+        readonly property string tooltipText: windowCount === 1 && appWindows[0].title ? appWindows[0].title : entry?.name ?? appId
 
         signal dragStarted
         signal dragMoved(real dx)
@@ -116,6 +120,8 @@ Scope {
 
         onSpreadChanged: if (spread)
             tooltipWindow?.hide(face)
+        onTooltipTextChanged: if (tooltipWindow?.target === face)
+            tooltipWindow.text = tooltipText
 
         implicitWidth: size + 12
         implicitHeight: Theme.dockHeight + Theme.dockMagnifiedSize - Theme.dockIconSize
@@ -182,7 +188,7 @@ Scope {
             HoverHandler {
                 onHoveredChanged: {
                     if (hovered && !app.spread)
-                        app.tooltipWindow?.show(face, app.entry?.name ?? app.appId);
+                        app.tooltipWindow?.show(face, app.tooltipText);
                     else
                         app.tooltipWindow?.hide(face);
                     app.hoverChanged(hovered);
@@ -835,6 +841,10 @@ Scope {
                         readonly property real angle: (index - (dock.spreadWindows.length - 1) / 2) * dock.arcStep(dock.arcRadius)
                         readonly property real centreX: dock.arcCentreX + dock.spreadReveal * (dock.arcShift + dock.arcRadius * Math.sin(angle)) - arc.x
                         readonly property real centreY: dock.arcCentreY - dock.spreadReveal * dock.arcRadius * Math.cos(angle) - arc.y
+                        readonly property string title: modelData.title || modelData.appId
+
+                        onTitleChanged: if (tooltip.target === tile)
+                            tooltip.text = title
 
                         // Read again once Hyprland has matched the window
                         toplevel: Array.from(Hyprland.toplevels.values).find(t => t.wayland === modelData) ?? null
@@ -848,7 +858,7 @@ Scope {
                         HoverHandler {
                             onHoveredChanged: {
                                 if (hovered)
-                                    tooltip.show(tile, tile.modelData.title || tile.modelData.appId);
+                                    tooltip.show(tile, tile.title);
                                 else
                                     tooltip.hide(tile);
                             }
