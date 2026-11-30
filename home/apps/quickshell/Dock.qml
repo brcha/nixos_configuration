@@ -15,7 +15,8 @@ import Quickshell.Widgets
 // grows out of the dock. Hovering an application with several windows fans out
 // a live picture of each in an arc above its icon; a click on one focuses that
 // window, a right click offers to close it. A speaker on an icon marks an
-// application playing sound; a click on it mutes or unmutes the application.
+// application playing sound; a click on it mutes or unmutes the application,
+// and the one on an arc tile only that window.
 Scope {
     id: root
 
@@ -89,8 +90,10 @@ Scope {
     // Processes of PipeWire clients whose streams do not name one (see
     // streamPid)
     property var clientPids: ({})
-    // Applications muted from the dock; new streams of theirs are muted too
+    // Applications, and windows from the arc, muted from the dock; new streams
+    // of theirs are muted too
     property var mutedApps: []
+    property var mutedWindows: []
     // A new array whenever any PipeWire node changes; these change only with
     // the streams themselves
     readonly property string streamKey: audioStreams.map(s => s.id).join(" ")
@@ -105,6 +108,8 @@ Scope {
         // A relaunched application starts unmuted
         if (mutedApps.some(id => windowsOf(id).length === 0))
             mutedApps = mutedApps.filter(id => windowsOf(id).length > 0);
+        if (mutedWindows.some(w => !windows.includes(w)))
+            mutedWindows = mutedWindows.filter(w => windows.includes(w));
     }
     // Later, as each check writes the map its trigger is read from
     onOrphanPidsChanged: Qt.callLater(checkParents)
@@ -152,6 +157,24 @@ Scope {
         return owner > 0 ? windows.filter((w, i) => windowPids[i] === owner) : [];
     }
 
+    // The one window a stream plays in, or null when its process has several:
+    // a browser plays every tab from its main process, and names a stream
+    // after the page the tab first played on, so nothing ties it to a window
+    function streamWindow(stream): var {
+        const list = streamWindows(stream);
+        return list.length === 1 ? list[0] : null;
+    }
+
+    function windowStreams(window, list): var {
+        return list.filter(s => streamWindow(s) === window);
+    }
+
+    // Whether the dock muted the stream's application or window
+    function mutedByDock(stream): bool {
+        const window = streamWindow(stream);
+        return (window !== null && mutedWindows.includes(window)) || streamWindows(stream).some(w => mutedApps.includes(appKey(w)));
+    }
+
     // Applications that share one process (Chrome and its web apps) share
     // their streams
     function appStreams(id, list): var {
@@ -169,7 +192,30 @@ Scope {
     function toggleAppMute(id): void {
         const mute = !appMuted(id);
         mutedApps = mute ? [...mutedApps, id] : mutedApps.filter(a => a !== id);
+        if (!mute)
+            mutedWindows = mutedWindows.filter(w => appKey(w) !== id);
         for (const stream of appStreams(id, audioStreams))
+            if (stream.ready)
+                stream.audio.muted = mute;
+    }
+
+    function windowMuted(window): bool {
+        if (mutedWindows.includes(window) || mutedApps.includes(appKey(window)))
+            return true;
+        const playing = windowStreams(window, playingStreams);
+        return playing.length > 0 && playing.every(s => s.audio?.muted);
+    }
+
+    function toggleWindowMute(window): void {
+        const mute = !windowMuted(window);
+        const id = appKey(window);
+        // Unmuting one window of a muted application keeps its others muted
+        if (!mute && mutedApps.includes(id)) {
+            mutedWindows = [...mutedWindows, ...windowsOf(id).filter(w => w !== window && !mutedWindows.includes(w))];
+            mutedApps = mutedApps.filter(a => a !== id);
+        }
+        mutedWindows = mute ? [...mutedWindows, window] : mutedWindows.filter(w => w !== window);
+        for (const stream of windowStreams(window, audioStreams))
             if (stream.ready)
                 stream.audio.muted = mute;
     }
@@ -180,15 +226,15 @@ Scope {
         objects: [...root.streams, ...Pipewire.linkGroups.values]
     }
 
-    // Mutes a stream of a muted application once it is known whose it is,
-    // which can be after it starts; only a click unmutes
+    // Mutes a stream of a muted application or window once it is known whose
+    // it is, which can be after it starts; only a click unmutes
     Variants {
         model: root.audioStreams
 
         QtObject {
             required property PwNode modelData
             // The node is gone first when its stream ends
-            readonly property bool want: (modelData?.ready ?? false) && root.streamWindows(modelData).some(w => root.mutedApps.includes(root.appKey(w)))
+            readonly property bool want: (modelData?.ready ?? false) && root.mutedByDock(modelData)
 
             onWantChanged: if (want)
                 modelData.audio.muted = true
@@ -1069,6 +1115,7 @@ Scope {
                         readonly property real centreX: dock.arcCentreX + dock.spreadReveal * (dock.arcShift + dock.arcRadius * Math.sin(angle)) - arc.x
                         readonly property real centreY: dock.arcCentreY - dock.spreadReveal * dock.arcRadius * Math.cos(angle) - arc.y
                         readonly property string title: modelData.title || modelData.appId
+                        readonly property bool playing: root.windowStreams(modelData, root.playingStreams).length > 0
 
                         onTitleChanged: if (tooltip.target === tile)
                             tooltip.text = title
@@ -1089,6 +1136,18 @@ Scope {
                                 else
                                     tooltip.hide(tile);
                             }
+                        }
+
+                        // As on the icons, but for this window only; inside the tile
+                        // so it stays within the arc's input
+                        SpeakerBadge {
+                            visible: tile.playing || root.mutedWindows.includes(tile.modelData)
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            width: Math.round(dock.tileSize * 0.4)
+                            height: width
+                            muted: root.windowMuted(tile.modelData)
+                            onClicked: root.toggleWindowMute(tile.modelData)
                         }
 
                         // Left click focuses the window; right click opens or closes
