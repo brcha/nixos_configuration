@@ -1,11 +1,11 @@
 # Evaluation tests, run by `nix flake check` (`just check`). Only the bare host
 # and the everything-on case evaluate a whole system; every other case reads
 # option values, which is fast.
-{ self, inputs, lib, config, ... }:
+{ self, inputs, lib, config, flakeArgs, ... }:
 
 let
   me = config.people.me;
-  hosts = import ./lib.nix { inherit self; };
+  hosts = import ./lib.nix { inherit self inputs flakeArgs; };
   inherit (hosts) bare bareWith withHomeWith;
 
   # Messages of the assertions that fail
@@ -246,7 +246,7 @@ let
 
   failures = lib.runTests tests;
 
-  platformHomes = import ./platforms.nix { inherit self inputs me; };
+  platformHomes = import ./platforms.nix { inherit self inputs me flakeArgs; };
 in
 {
   perSystem = { pkgs, ... }:
@@ -259,7 +259,7 @@ in
     in
     {
       # Slow (builds VMs), so not under checks; run with `just vmtest`
-      legacyPackages.vmTests.ssh = import ./vm-ssh.nix { inherit self pkgs me; };
+      legacyPackages.vmTests.ssh = import ./vm-ssh.nix { inherit self pkgs me flakeArgs; };
       # Activation packages of the Darwin and WSL homes, built for real by CI
       # (the Darwin one on a macOS runner)
       legacyPackages.platformHomes = lib.mapAttrs (_: home: home.activationPackage) platformHomes;

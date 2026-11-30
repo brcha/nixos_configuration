@@ -15,13 +15,14 @@ in
       ];
 
       # Opt-in per machine: a server without a user environment does not import it
-      home = { config, ... }: {
+      home = { config, flake, ... }: {
         imports = [
           inputs.home-manager.nixosModules.home-manager
         ];
         home-manager = {
           useGlobalPkgs = true;
           useUserPackages = true;
+          extraSpecialArgs = { inherit flake; };
           verbose = true;
           users.${me} = {
             imports = [

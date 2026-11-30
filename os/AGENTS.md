@@ -1,6 +1,6 @@
 # AGENTS.md — os/
 
-- `nixosModules.default` holds every switchable module but not `nixosModules.linux` or `nixosModules.home`: a host imports those itself, and a home-manager host also passes `home-manager = true` to `mkLinuxSystem`.
+- `nixosModules.default` holds every switchable module but not `nixosModules.linux` or `nixosModules.home`: a host imports those itself.
 - The module that owns a vendor group (`docker`, `vboxusers`, `openrazer`) adds the user to it.
 
 ## Values left here on purpose
