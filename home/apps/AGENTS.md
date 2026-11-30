@@ -27,6 +27,7 @@
 - `DesktopEntries.byId` and `heuristicLookup` do not notify: a binding that uses them also reads `DesktopEntries.applications.values`.
 - `QsMenuAnchor` (tray menus) needs `//@ pragma UseQApplication` in `shell.qml`.
 - An MPRIS player's `position` updates only when `positionChanged()` is called.
+- A PipeWire stream names a process, not a window; Chromium and Electron play from a child of the window's process.
 - Qt reports wuwei's mouse wheel as a touchpad: use a `WheelHandler` with `acceptedDevices: PointerDevice.AllDevices`; a `Slider`'s `wheelEnabled` never sees it.
 - A `global` sent with `hyprctl` never arrives as `released`: test release binds from the keyboard.
 - Qt's JavaScript engine has no `Array.prototype.flatMap`.
