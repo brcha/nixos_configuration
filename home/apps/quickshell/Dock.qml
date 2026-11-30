@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import Quickshell.Services.Pipewire
 import Quickshell.Wayland
 import Quickshell.Widgets
 
@@ -13,7 +14,9 @@ import Quickshell.Widgets
 // pinned ones is pinned. A right click opens the application's menu, a card that
 // grows out of the dock. Hovering an application with several windows fans out
 // a live picture of each in an arc above its icon; a click on one focuses that
-// window, a right click offers to close it.
+// window, a right click offers to close it. A speaker on an icon marks an
+// application playing sound; a click on it mutes or unmutes the application,
+// and the one on an arc tile only that window.
 Scope {
     id: root
 
@@ -76,6 +79,211 @@ Scope {
         list[(list.findIndex(w => w.activated) + 1) % list.length].activate();
     }
 
+    // Audio output streams, and those a link is feeding now
+    readonly property var streams: Pipewire.nodes.values.filter(n => n.isStream)
+    readonly property var audioStreams: streams.filter(n => n.properties["media.class"] === "Stream/Output/Audio")
+    readonly property var playingStreams: Pipewire.linkGroups.values.filter(g => g.state === PwLinkState.Active).map(g => g.source).filter(n => audioStreams.includes(n))
+    // Hyprland's process id of each window, in the order of windows
+    readonly property var windowPids: windows.map(w => Array.from(Hyprland.toplevels.values).find(t => t.wayland === w)?.lastIpcObject?.pid ?? -1)
+    // Parents of stream processes no window has (see streamOwner)
+    property var parentPids: ({})
+    // Processes of PipeWire clients whose streams do not name one (see
+    // streamPid)
+    property var clientPids: ({})
+    // Applications, and windows from the arc, muted from the dock; new streams
+    // of theirs are muted too
+    property var mutedApps: []
+    property var mutedWindows: []
+    // A new array whenever any PipeWire node changes; these change only with
+    // the streams themselves
+    readonly property string streamKey: audioStreams.map(s => s.id).join(" ")
+    readonly property string orphanPids: [...new Set(audioStreams.map(s => streamPid(s)).filter(p => p > 0 && !windowPids.includes(p) && !(p in parentPids)))].join(",")
+    readonly property string unknownClients: [...new Set(audioStreams.filter(s => !s.properties["application.process.id"]).map(s => s.properties["client.id"]).filter(c => c && !(c in clientPids)))].join(" ")
+
+    // The window process ids come from Hyprland's window list, which is read
+    // only on request
+    onStreamKeyChanged: Hyprland.refreshToplevels()
+    onWindowsChanged: {
+        Hyprland.refreshToplevels();
+        // A relaunched application starts unmuted
+        if (mutedApps.some(id => windowsOf(id).length === 0))
+            mutedApps = mutedApps.filter(id => windowsOf(id).length > 0);
+        if (mutedWindows.some(w => !windows.includes(w)))
+            mutedWindows = mutedWindows.filter(w => windows.includes(w));
+    }
+    // Later, as each check writes the map its trigger is read from
+    onOrphanPidsChanged: Qt.callLater(checkParents)
+    onUnknownClientsChanged: Qt.callLater(checkClients)
+
+    // Asked once, like checkParents
+    function checkClients(): void {
+        if (clientCheck.running || unknownClients === "")
+            return;
+        const map = Object.assign({}, clientPids);
+        for (const id of unknownClients.split(" "))
+            map[id] = -1;
+        clientCheck.command = ["sh", "-c", "for c; do pw-cli info \"$c\"; done", "sh", ...unknownClients.split(" ")];
+        clientPids = map;
+        clientCheck.running = true;
+    }
+
+    function checkParents(): void {
+        if (parentCheck.running || orphanPids === "")
+            return;
+        // Asked once: a process ps does not find (gone, or a sandbox's own
+        // id) keeps none
+        const map = Object.assign({}, parentPids);
+        for (const pid of orphanPids.split(","))
+            map[pid] = -1;
+        parentCheck.command = ["ps", "-o", "pid=,ppid=", "-p", orphanPids];
+        parentPids = map;
+        parentCheck.running = true;
+    }
+
+    // Native PipeWire players (mpv) name their process only on their client
+    function streamPid(stream): int {
+        return parseInt(stream.properties["application.process.id"]) || (clientPids[stream.properties["client.id"]] ?? -1);
+    }
+
+    // The process whose windows a stream belongs to: its own, or its parent's,
+    // as Chromium and Electron play from a child of the window's process
+    function streamOwner(stream): int {
+        const pid = streamPid(stream);
+        return windowPids.includes(pid) ? pid : parentPids[pid] ?? -1;
+    }
+
+    function streamWindows(stream): var {
+        const owner = streamOwner(stream);
+        return owner > 0 ? windows.filter((w, i) => windowPids[i] === owner) : [];
+    }
+
+    // The one window a stream plays in, or null when its process has several:
+    // a browser plays every tab from its main process, and names a stream
+    // after the page the tab first played on, so nothing ties it to a window
+    function streamWindow(stream): var {
+        const list = streamWindows(stream);
+        return list.length === 1 ? list[0] : null;
+    }
+
+    function windowStreams(window, list): var {
+        return list.filter(s => streamWindow(s) === window);
+    }
+
+    // Whether the dock muted the stream's application or window
+    function mutedByDock(stream): bool {
+        const window = streamWindow(stream);
+        return (window !== null && mutedWindows.includes(window)) || streamWindows(stream).some(w => mutedApps.includes(appKey(w)));
+    }
+
+    // Applications that share one process (Chrome and its web apps) share
+    // their streams
+    function appStreams(id, list): var {
+        return list.filter(s => streamWindows(s).some(w => appKey(w) === id));
+    }
+
+    // Also when its sound was muted elsewhere
+    function appMuted(id): bool {
+        if (mutedApps.includes(id))
+            return true;
+        const playing = appStreams(id, playingStreams);
+        return playing.length > 0 && playing.every(s => s.audio?.muted);
+    }
+
+    function toggleAppMute(id): void {
+        const mute = !appMuted(id);
+        mutedApps = mute ? [...mutedApps, id] : mutedApps.filter(a => a !== id);
+        if (!mute)
+            mutedWindows = mutedWindows.filter(w => appKey(w) !== id);
+        for (const stream of appStreams(id, audioStreams))
+            if (stream.ready)
+                stream.audio.muted = mute;
+    }
+
+    function windowMuted(window): bool {
+        if (mutedWindows.includes(window) || mutedApps.includes(appKey(window)))
+            return true;
+        const playing = windowStreams(window, playingStreams);
+        return playing.length > 0 && playing.every(s => s.audio?.muted);
+    }
+
+    function toggleWindowMute(window): void {
+        const mute = !windowMuted(window);
+        const id = appKey(window);
+        // Unmuting one window of a muted application keeps its others muted
+        if (!mute && mutedApps.includes(id)) {
+            mutedWindows = [...mutedWindows, ...windowsOf(id).filter(w => w !== window && !mutedWindows.includes(w))];
+            mutedApps = mutedApps.filter(a => a !== id);
+        }
+        mutedWindows = mute ? [...mutedWindows, window] : mutedWindows.filter(w => w !== window);
+        for (const stream of windowStreams(window, audioStreams))
+            if (stream.ready)
+                stream.audio.muted = mute;
+    }
+
+    // Volume, mute and properties are only valid on bound nodes, and a link
+    // group's state only on a bound group
+    PwObjectTracker {
+        objects: [...root.streams, ...Pipewire.linkGroups.values]
+    }
+
+    // Mutes a stream of a muted application or window once it is known whose
+    // it is, which can be after it starts; only a click unmutes
+    Variants {
+        model: root.audioStreams
+
+        QtObject {
+            required property PwNode modelData
+            // The node is gone first when its stream ends
+            readonly property bool want: (modelData?.ready ?? false) && root.mutedByDock(modelData)
+
+            onWantChanged: if (want)
+                modelData.audio.muted = true
+            Component.onCompleted: if (want)
+                modelData.audio.muted = true
+        }
+    }
+
+    Process {
+        id: parentCheck
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const map = Object.assign({}, root.parentPids);
+                for (const line of text.trim().split("\n")) {
+                    const [pid, ppid] = line.trim().split(/\s+/).map(Number);
+                    if (pid > 0)
+                        map[pid] = ppid;
+                }
+                root.parentPids = map;
+            }
+        }
+        // Streams that appeared while it ran
+        onRunningChanged: if (!running)
+            Qt.callLater(root.checkParents)
+    }
+
+    Process {
+        id: clientCheck
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const map = Object.assign({}, root.clientPids);
+                let client = "";
+                for (const line of text.split("\n")) {
+                    const id = line.match(/^\s*id: (\d+)/);
+                    const pid = line.match(/application\.process\.id = "(\d+)"/);
+                    if (id)
+                        client = id[1];
+                    else if (pid && client)
+                        map[client] = Number(pid[1]);
+                }
+                root.clientPids = map;
+            }
+        }
+        onRunningChanged: if (!running)
+            Qt.callLater(root.checkClients)
+    }
+
     FileView {
         id: stateFile
 
@@ -88,6 +296,32 @@ Scope {
             id: dockState
 
             property list<string> pinned: []
+        }
+    }
+
+    component SpeakerBadge: Rectangle {
+        id: badge
+
+        property bool muted: false
+
+        signal clicked
+
+        radius: width / 2
+        color: Theme.background
+        border.color: Theme.accent
+        border.width: 1
+
+        IconImage {
+            anchors.centerIn: parent
+            implicitSize: Math.round(parent.width * 0.7)
+            source: Quickshell.iconPath(badge.muted ? "audio-volume-muted" : "audio-volume-high")
+        }
+
+        // Exclusive, so the press does not reach the icon's tap and drag
+        // handlers; a right click still opens the icon's menu
+        TapHandler {
+            gesturePolicy: TapHandler.ReleaseWithinBounds
+            onTapped: badge.clicked()
         }
     }
 
@@ -111,6 +345,7 @@ Scope {
         // The window's title while there is one window; with more, the arc shows
         // the titles
         readonly property string tooltipText: windowCount === 1 && appWindows[0].title ? appWindows[0].title : entry?.name ?? appId
+        readonly property bool playing: root.appStreams(appId, root.playingStreams).length > 0
 
         signal dragStarted
         signal dragMoved(real dx)
@@ -148,11 +383,26 @@ Scope {
             }
 
             IconImage {
+                id: appIcon
+
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: (Theme.dockHeight - Theme.dockIconSize) / 2
                 implicitSize: app.size
                 source: Quickshell.iconPath(app.entry?.icon ?? "", "application-x-executable")
+            }
+
+            // Over the icon's corner, within the face so it takes clicks
+            SpeakerBadge {
+                visible: app.playing || root.mutedApps.includes(app.appId)
+                anchors.top: appIcon.top
+                anchors.right: appIcon.right
+                anchors.topMargin: -2
+                anchors.rightMargin: -4
+                width: Math.round(app.size * 0.4)
+                height: width
+                muted: root.appMuted(app.appId)
+                onClicked: root.toggleAppMute(app.appId)
             }
 
             // A dot per window up to three; more get a line under the icon
@@ -865,6 +1115,7 @@ Scope {
                         readonly property real centreX: dock.arcCentreX + dock.spreadReveal * (dock.arcShift + dock.arcRadius * Math.sin(angle)) - arc.x
                         readonly property real centreY: dock.arcCentreY - dock.spreadReveal * dock.arcRadius * Math.cos(angle) - arc.y
                         readonly property string title: modelData.title || modelData.appId
+                        readonly property bool playing: root.windowStreams(modelData, root.playingStreams).length > 0
 
                         onTitleChanged: if (tooltip.target === tile)
                             tooltip.text = title
@@ -885,6 +1136,18 @@ Scope {
                                 else
                                     tooltip.hide(tile);
                             }
+                        }
+
+                        // As on the icons, but for this window only; inside the tile
+                        // so it stays within the arc's input
+                        SpeakerBadge {
+                            visible: tile.playing || root.mutedWindows.includes(tile.modelData)
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            width: Math.round(dock.tileSize * 0.4)
+                            height: width
+                            muted: root.windowMuted(tile.modelData)
+                            onClicked: root.toggleWindowMute(tile.modelData)
                         }
 
                         // Left click focuses the window; right click opens or closes
