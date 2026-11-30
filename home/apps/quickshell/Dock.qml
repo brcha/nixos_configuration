@@ -86,12 +86,16 @@ Scope {
     readonly property var windowPids: windows.map(w => Array.from(Hyprland.toplevels.values).find(t => t.wayland === w)?.lastIpcObject?.pid ?? -1)
     // Parents of stream processes no window has (see streamOwner)
     property var parentPids: ({})
+    // Processes of PipeWire clients whose streams do not name one (see
+    // streamPid)
+    property var clientPids: ({})
     // Applications muted from the dock; new streams of theirs are muted too
     property var mutedApps: []
     // A new array whenever any PipeWire node changes; these change only with
     // the streams themselves
     readonly property string streamKey: audioStreams.map(s => s.id).join(" ")
     readonly property string orphanPids: [...new Set(audioStreams.map(s => streamPid(s)).filter(p => p > 0 && !windowPids.includes(p) && !(p in parentPids)))].join(",")
+    readonly property string unknownClients: [...new Set(audioStreams.filter(s => !s.properties["application.process.id"]).map(s => s.properties["client.id"]).filter(c => c && !(c in clientPids)))].join(" ")
 
     // The window process ids come from Hyprland's window list, which is read
     // only on request
@@ -102,7 +106,21 @@ Scope {
         if (mutedApps.some(id => windowsOf(id).length === 0))
             mutedApps = mutedApps.filter(id => windowsOf(id).length > 0);
     }
-    onOrphanPidsChanged: checkParents()
+    // Later, as each check writes the map its trigger is read from
+    onOrphanPidsChanged: Qt.callLater(checkParents)
+    onUnknownClientsChanged: Qt.callLater(checkClients)
+
+    // Asked once, like checkParents
+    function checkClients(): void {
+        if (clientCheck.running || unknownClients === "")
+            return;
+        const map = Object.assign({}, clientPids);
+        for (const id of unknownClients.split(" "))
+            map[id] = -1;
+        clientCheck.command = ["sh", "-c", "for c; do pw-cli info \"$c\"; done", "sh", ...unknownClients.split(" ")];
+        clientPids = map;
+        clientCheck.running = true;
+    }
 
     function checkParents(): void {
         if (parentCheck.running || orphanPids === "")
@@ -117,8 +135,9 @@ Scope {
         parentCheck.running = true;
     }
 
+    // Native PipeWire players (mpv) name their process only on their client
     function streamPid(stream): int {
-        return parseInt(stream.properties["application.process.id"]) || -1;
+        return parseInt(stream.properties["application.process.id"]) || (clientPids[stream.properties["client.id"]] ?? -1);
     }
 
     // The process whose windows a stream belongs to: its own, or its parent's,
@@ -195,6 +214,28 @@ Scope {
         // Streams that appeared while it ran
         onRunningChanged: if (!running)
             Qt.callLater(root.checkParents)
+    }
+
+    Process {
+        id: clientCheck
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const map = Object.assign({}, root.clientPids);
+                let client = "";
+                for (const line of text.split("\n")) {
+                    const id = line.match(/^\s*id: (\d+)/);
+                    const pid = line.match(/application\.process\.id = "(\d+)"/);
+                    if (id)
+                        client = id[1];
+                    else if (pid && client)
+                        map[client] = Number(pid[1]);
+                }
+                root.clientPids = map;
+            }
+        }
+        onRunningChanged: if (!running)
+            Qt.callLater(root.checkClients)
     }
 
     FileView {
