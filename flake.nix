@@ -42,9 +42,6 @@
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
-    nixos-unified = {
-      url = "github:srid/nixos-unified";
-    };
 
     # Home manager (using unstable nixpkgs)
     home-manager = {
@@ -66,13 +63,20 @@
   };
 
   outputs = inputs@{ self, flake-parts, ... }: flake-parts.lib.mkFlake { inherit inputs; } (
-    { withSystem, lib, ... }: {
+    { withSystem, lib, config, ... }:
+    let
+      # Special arguments of every NixOS and home-manager configuration; modules read `flake`
+      flakeArgs = { flake = { inherit self inputs config; }; };
+      inherit (import ./lib/build-system.nix flakeArgs) buildSystem platformModules;
+    in
+    {
 
       systems = [ "x86_64-linux" ];
 
+      _module.args = { inherit flakeArgs buildSystem platformModules; };
+
       imports = [
         inputs.treefmt-nix.flakeModule
-        inputs.nixos-unified.flakeModule
         ./users
         ./os
         ./os/gui
@@ -139,9 +143,7 @@
 
       flake.nixosConfigurations =
         {
-          # nixos-unified gives home modules the `flake` argument only with home-manager = true;
-          # set it exactly when the machine imports nixosModules.home
-          wuwei = self.nixos-unified.lib.mkLinuxSystem { home-manager = true; } ./machines/wuwei;
+          wuwei = buildSystem "wuwei";
         };
 
     }

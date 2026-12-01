@@ -1,18 +1,17 @@
 # Two-node VM test: a bare server (the core and every switchable module, no
 # home-manager) must boot cleanly, accept SSH and drop ports it does not open.
 # Run with `just vmtest`.
-{ self, pkgs, me }:
+{ pkgs, me, flakeArgs, platformModules }:
 
 pkgs.testers.runNixOSTest {
   name = "ssh-firewall";
 
-  # The modules take the `flake` argument, which only nixos-unified passes, and
-  # the core sets nixpkgs.config and overlays
-  node.specialArgs = self.nixos-unified.lib.specialArgsFor.nixos;
+  # The modules take the `flake` argument, and the core sets nixpkgs.config and overlays
+  node.specialArgs = flakeArgs;
   node.pkgsReadOnly = false;
 
   nodes.server = { lib, pkgs, ... }: {
-    imports = [ self.nixosModules.default self.nixosModules.linux ];
+    imports = platformModules { os = "linux"; homeManaged = false; };
 
     # The VM cannot decrypt the sops password
     users.users.${me} = {

@@ -1,12 +1,12 @@
 # Evaluation tests, run by `nix flake check` (`just check`). Only the bare host
 # and the everything-on case evaluate a whole system; every other case reads
 # option values, which is fast.
-{ self, inputs, lib, config, ... }:
+{ lib, config, flakeArgs, buildSystem, platformModules, ... }:
 
 let
   me = config.people.me;
-  hosts = import ./lib.nix { inherit self; };
-  inherit (hosts) bare bareWith withHomeWith;
+  hosts = import ./lib.nix { inherit buildSystem; };
+  inherit (hosts) bare withHome bareWith withHomeWith;
 
   # Messages of the assertions that fail
   failing = config: map (a: a.message) (lib.filter (a: !a.assertion) config.assertions);
@@ -182,9 +182,23 @@ let
         home = config.home-manager.users.${me}.my;
       in
       {
-        expr = [ home.dev.cpp home.dev.rust home.hyprland.enable home.kde.enable ];
-        expected = [ true false true false ];
+        expr = [ home.dev.cpp home.dev.rust home.hyprland.enable home.kde.enable home.platform ];
+        expected = [ true false true false { os = "linux"; osManaged = true; homeManaged = true; } ];
       };
+
+    # buildSystem adds the user's home-manager setup only with homeManaged
+    testHomeManagedAddsHomeManager = {
+      expr = [ (bare.options ? home-manager) (withHome.options ? home-manager) ];
+      expected = [ false true ];
+    };
+
+    testPlatformDefaults = {
+      expr = with platformHomes; [
+        (with darwin.config.my; [ dev.enable apps.enable tools.tex ])
+        (with wsl.config.my; [ dev.enable apps.enable tools.hardware ])
+      ];
+      expected = [ [ true true false ] [ true false false ] ];
+    };
 
     # The NixOS Razer switch reaches home-manager and starts the colour unit at login
     testRazerColoursUnit = {
@@ -246,7 +260,7 @@ let
 
   failures = lib.runTests tests;
 
-  platformHomes = import ./platforms.nix { inherit self inputs me; };
+  platformHomes = import ./platforms.nix { inherit buildSystem; };
 in
 {
   perSystem = { pkgs, ... }:
@@ -259,7 +273,7 @@ in
     in
     {
       # Slow (builds VMs), so not under checks; run with `just vmtest`
-      legacyPackages.vmTests.ssh = import ./vm-ssh.nix { inherit self pkgs me; };
+      legacyPackages.vmTests.ssh = import ./vm-ssh.nix { inherit pkgs me flakeArgs platformModules; };
       # Activation packages of the Darwin and WSL homes, built for real by CI
       # (the Darwin one on a macOS runner)
       legacyPackages.platformHomes = lib.mapAttrs (_: home: home.activationPackage) platformHomes;

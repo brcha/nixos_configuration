@@ -17,6 +17,8 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 
 - `os/` and `home/` hold no machine values (paths, interface names, build limits, which switches are on): those go in `machines/<host>/`, set through the standard option.
 - Settings a machine may want different are `lib.mkDefault` in the shared module; the machine overrides only what differs.
+- Configurations are built with `buildSystem` (`lib/build-system.nix`) from `my.platform`: `osManaged` picks the builder, it adds the platform's shared modules (`homeManaged` adds `nixosModules.home`) and passes `flakeArgs`; platform defaults key on `my.platform.os`, never on separate bundles.
+- A host is built with `buildSystem "<host>"`, which reads its `my.platform` from `machines/<host>/platform.nix` before evaluating the machine and sets `networking.hostName` to `<host>`; the machine's modules set neither.
 - Every optional module is behind a `my.*` switch, off by default; the machine turns it on in `machines/<host>/default.nix`.
 - A group child defaults to its group switch (`lib/group.nix`); `my.virtualisation.virtualbox` is the exception and stays off unless set.
 - Add a `my.*` option only for a switch or for a value with no standard option.
@@ -46,6 +48,6 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 - `main` takes squash-merged pull requests only; the checks `flake-check` and `platform-macos` must pass.
 - The required checks match job names in `.github/workflows/check.yml`: renaming or removing those jobs means updating the "protect main" ruleset.
 - Skip a required job with an `if:` on the job, never with workflow `paths` filters: a workflow that does not start never reports its check.
-- A file matching the Linux-only pattern in `check.yml` keeps its configuration behind a switch `common-darwin` leaves off, or behind `pkgs.stdenv.isLinux`; otherwise take it out of the pattern.
+- A file matching the Linux-only pattern in `check.yml` keeps its configuration behind a switch the Darwin platform defaults leave off, or behind `pkgs.stdenv.isLinux`; otherwise take it out of the pattern.
 - If the flake starts reading a file the `changes` job treats as unread, narrow that rule.
 - Input updates are committed as `build: update flake inputs`.

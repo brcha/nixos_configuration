@@ -5,7 +5,6 @@
   environment.systemPackages = [ pkgs.wireguard-tools ];
 
   networking = {
-    hostName = "wuwei"; # Define your hostname.
     hostId = "ddd5d894"; # Needed for ZFS
     # wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
