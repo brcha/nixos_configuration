@@ -1,5 +1,6 @@
 # System modules: the files in os/ are shared by NixOS and nix-darwin, os/linux/ holds
-# the NixOS-only ones (as do gui/, hardware/, servers/ and virtualisation/)
+# the NixOS-only ones (as do gui/, hardware/, servers/ and virtualisation/), os/wsl/ and
+# os/darwin/ the WSL- and Darwin-only ones
 { self, inputs, ... }:
 let
   shared = [
@@ -20,6 +21,11 @@ in
 
       linux.imports = [
         ./linux
+      ];
+
+      wsl.imports = [
+        inputs.nixos-wsl.nixosModules.default
+        ./wsl
       ];
 
       hardware.imports = [

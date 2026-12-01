@@ -21,12 +21,16 @@ let
       [ self.nixosModules.default ]
       ++ lib.optional p.homeManaged self.nixosModules.home
       ++ [ self.nixosModules.linux { my.platform = p; } ]
+    else if p.os == "wsl" then
+      [ self.nixosModules.default ]
+      ++ lib.optional p.homeManaged self.nixosModules.home
+      ++ [ self.nixosModules.wsl { my.platform = p; } ]
     else if p.os == "darwin" then
       [ self.darwinModules.default ]
       ++ lib.optional p.homeManaged self.darwinModules.home
       ++ [{ my.platform = p; }]
     else
-      throw "buildSystem: an OS-managed ${p.os} system is not supported yet";
+      throw "buildSystem: unknown os ${p.os}";
 
   build = { platform, modules, system ? null }:
     let p = withDefaults platform; in

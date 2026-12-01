@@ -211,6 +211,17 @@ let
         expected = [ "darwin" true "/Users/${me}" true false ];
       };
 
+    # The NixOS-WSL system gets the WSL defaults and none of the bare-metal NixOS modules
+    testWslSystem =
+      let
+        config = platformSystems.wsl.config;
+        home = config.home-manager.users.${me};
+      in
+      {
+        expr = [ config.my.platform.os config.wsl.defaultUser home.my.apps.enable home.my.tools.hardware config.services.smartdns.enable config.zramSwap.enable ];
+        expected = [ "wsl" me false false false false ];
+      };
+
     # The NixOS Razer switch reaches home-manager and starts the colour unit at login
     testRazerColoursUnit = {
       expr = (withHomeWith [{ my.hardware.razer.enable = true; }]).home-manager.users.${me}.systemd.user.services.blackwidow-colours.Install.WantedBy;
@@ -286,6 +297,8 @@ in
       // {
         darwin-system = pkgs.writeText "darwin-system-evaluates"
           (builtins.unsafeDiscardStringContext platformSystems.darwin.config.system.build.toplevel.drvPath);
+        wsl-system = pkgs.writeText "wsl-system-evaluates"
+          (builtins.unsafeDiscardStringContext platformSystems.wsl.config.system.build.toplevel.drvPath);
       };
     in
     {
@@ -293,16 +306,17 @@ in
       legacyPackages.vmTests.ssh = import ./vm-ssh.nix { inherit pkgs me flakeArgs platformModules; };
       # Activation packages of the Darwin and WSL homes; CI builds the WSL one
       legacyPackages.platformHomes = lib.mapAttrs (_: home: home.activationPackage) platformHomes;
-      # The nix-darwin system, built for real by CI on a macOS runner
+      # The nix-darwin and NixOS-WSL systems; CI builds the nix-darwin one on a macOS runner
       legacyPackages.platformSystems = lib.mapAttrs (_: system: system.config.system.build.toplevel) platformSystems;
-      # A quick local check of the homes and the nix-darwin system, run with `just platformcheck`
+      # A quick local check of the homes and the systems, run with `just platformcheck`
       legacyPackages.platformChecks = platformChecks;
 
       # The Darwin configurations can only be evaluated here (CI builds the system on a
-      # macOS runner); the WSL home is built for real
+      # macOS runner); the WSL home is built for real, the NixOS-WSL system evaluated
       checks.darwin-home = platformChecks.darwin;
       checks.darwin-system = platformChecks.darwin-system;
       checks.wsl-home = platformHomes.wsl.activationPackage;
+      checks.wsl-system = platformChecks.wsl-system;
 
       # The bar's weather filter on a saved wttr.in response, by day and by night
       checks.weather = pkgs.runCommand "weather" { nativeBuildInputs = [ pkgs.jq ]; } ''
