@@ -67,12 +67,13 @@
     let
       # Special arguments of every NixOS and home-manager configuration; modules read `flake`
       flakeArgs = { flake = { inherit self inputs config; }; };
+      inherit (import ./lib/build-system.nix flakeArgs) buildSystem platformModules;
     in
     {
 
       systems = [ "x86_64-linux" ];
 
-      _module.args = { inherit flakeArgs; };
+      _module.args = { inherit flakeArgs buildSystem platformModules; };
 
       imports = [
         inputs.treefmt-nix.flakeModule
@@ -142,10 +143,7 @@
 
       flake.nixosConfigurations =
         {
-          wuwei = inputs.nixpkgs.lib.nixosSystem {
-            specialArgs = flakeArgs;
-            modules = [ ./machines/wuwei ];
-          };
+          wuwei = buildSystem "wuwei";
         };
 
     }

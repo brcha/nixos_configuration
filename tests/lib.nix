@@ -1,5 +1,5 @@
-# Test hosts built from the shared modules alone, without any machine
-{ self, inputs, flakeArgs }:
+# Test hosts built from the shared modules alone, which buildSystem adds, without any machine
+{ buildSystem }:
 
 let
   # The least a NixOS system needs to evaluate
@@ -12,15 +12,15 @@ let
 in
 rec {
   # A server: the core and every switchable module, no home-manager
-  bare = inputs.nixpkgs.lib.nixosSystem {
-    specialArgs = flakeArgs;
-    modules = [ self.nixosModules.default self.nixosModules.linux stub ];
+  bare = buildSystem {
+    platform = { os = "linux"; homeManaged = false; };
+    modules = [ stub ];
   };
 
   # A desktop-like host with the user's home-manager setup
-  withHome = inputs.nixpkgs.lib.nixosSystem {
-    specialArgs = flakeArgs;
-    modules = [ self.nixosModules.default self.nixosModules.linux self.nixosModules.home stub ];
+  withHome = buildSystem {
+    platform.os = "linux";
+    modules = [ stub ];
   };
 
   # Configuration of the bare host with extra modules

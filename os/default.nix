@@ -14,7 +14,7 @@ in
         ./zsh.nix
       ];
 
-      # Opt-in per machine: a server without a user environment does not import it
+      # Added by buildSystem when my.platform.homeManaged is set
       home = { config, flake, ... }: {
         imports = [
           inputs.home-manager.nixosModules.home-manager
@@ -26,11 +26,11 @@ in
           verbose = true;
           users.${me} = {
             imports = [
-              self.homeModules.common-linux
+              self.homeModules.common
             ];
             # The machine sets the shared switches once; the user gets the same values
             my = {
-              inherit (config.my) hyprland kde tools dev apps;
+              inherit (config.my) platform hyprland kde tools dev apps;
               hardware.razer = config.my.hardware.razer;
             };
           };

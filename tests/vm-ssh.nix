@@ -1,7 +1,7 @@
 # Two-node VM test: a bare server (the core and every switchable module, no
 # home-manager) must boot cleanly, accept SSH and drop ports it does not open.
 # Run with `just vmtest`.
-{ self, pkgs, me, flakeArgs }:
+{ pkgs, me, flakeArgs, platformModules }:
 
 pkgs.testers.runNixOSTest {
   name = "ssh-firewall";
@@ -11,7 +11,7 @@ pkgs.testers.runNixOSTest {
   node.pkgsReadOnly = false;
 
   nodes.server = { lib, pkgs, ... }: {
-    imports = [ self.nixosModules.default self.nixosModules.linux ];
+    imports = platformModules { os = "linux"; homeManaged = false; };
 
     # The VM cannot decrypt the sops password
     users.users.${me} = {
