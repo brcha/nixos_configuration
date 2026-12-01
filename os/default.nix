@@ -1,48 +1,22 @@
-{ self, config, inputs, ... }:
-let
-  me = config.people.me;
-in
+# System modules: the files in os/ are shared by NixOS and nix-darwin, os/linux/ holds
+# the NixOS-only ones (as do gui/, hardware/, servers/ and virtualisation/)
+{ self, inputs, ... }:
+
 {
   flake = {
     nixosModules = {
       common.imports = [
-        # What works for Mac OS X and WSL (as well as NixOS, ofc)
+        inputs.sops-nix.nixosModules.default
         ../options
         ./sops.nix
         ./nix.nix
-        ./users.nix
         ./zsh.nix
       ];
 
-      # Added by buildSystem when my.platform.homeManaged is set
-      home = { config, flake, ... }: {
-        imports = [
-          inputs.home-manager.nixosModules.home-manager
-        ];
-        home-manager = {
-          useGlobalPkgs = true;
-          useUserPackages = true;
-          extraSpecialArgs = { inherit flake; };
-          verbose = true;
-          users.${me} = {
-            imports = [
-              self.homeModules.common
-            ];
-            # The machine sets the shared switches once; the user gets the same values
-            my = {
-              inherit (config.my) platform hyprland kde tools dev apps;
-              hardware.razer = config.my.hardware.razer;
-            };
-          };
-        };
-      };
+      home = import ./home.nix inputs.home-manager.nixosModules.home-manager;
 
       linux.imports = [
-        ./base.nix
-        ./dns.nix
-        ./firewall.nix
-        ./openssh.nix
-        ./system.nix
+        ./linux
       ];
 
       hardware.imports = [

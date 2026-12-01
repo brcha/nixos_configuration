@@ -1,6 +1,6 @@
-# Feature switches shared by NixOS and home-manager. On NixOS the machine sets
-# them and nixosModules.home forwards them to the user; standalone homes get
-# them from buildSystem.
+# Feature switches shared by the systems and home-manager. In a system the machine
+# sets them and os/home.nix forwards them to the user; standalone homes get them
+# from buildSystem.
 { config, lib, ... }:
 
 let
@@ -75,4 +75,21 @@ in
       "system"
     ];
   };
+
+  # Platform defaults, set where the switches are first read (the system, or a standalone
+  # home) so that forwarding keeps them; a host can still override them
+  config.my = lib.mkMerge [
+    (lib.mkIf (config.my.platform.os == "darwin") {
+      dev.enable = lib.mkDefault true;
+      apps.enable = lib.mkDefault true;
+      # The Mac has a small drive and does no TeX work
+      tools.tex = lib.mkDefault false;
+    })
+    # WSL runs without a GUI, so no desktop apps and no hardware tools
+    (lib.mkIf (config.my.platform.os == "wsl") {
+      dev.enable = lib.mkDefault true;
+      apps.enable = lib.mkDefault false;
+      tools.hardware = lib.mkDefault false;
+    })
+  ];
 }

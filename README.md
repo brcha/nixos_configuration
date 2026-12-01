@@ -4,7 +4,7 @@ This repository contains my configuration for NixOS and home manager. This is a 
 
 - machines/ — contains root definitions of various machines (currently only one)
 - users/ — contains definitions for users
-- os/ — contains modules for the NixOS
+- os/ — contains system modules for NixOS and nix-darwin (platform-only ones in os/linux/ and os/darwin/)
 - home/ — contains modules for the home-manager
 
 ## Changes from original configuration

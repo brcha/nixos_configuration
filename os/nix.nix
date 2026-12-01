@@ -1,7 +1,7 @@
 { flake, pkgs, lib, config, ... }:
 
 {
-  # Default nix and nixpkgs configuration
+  # Default nix and nixpkgs configuration, shared by NixOS and nix-darwin
 
   nixpkgs = {
     config = {
@@ -24,7 +24,6 @@
     settings = {
       experimental-features = "nix-command flakes ca-derivations";
       auto-optimise-store = true;
-      sandbox = true;
 
       # Trusted users (add support for mac, eventhough it's not used yet)
       trusted-users = [
@@ -46,8 +45,6 @@
     gc = {
       automatic = true;
       options = "--delete-older-than 30d";
-      dates = "weekly";
-      persistent = true;
     };
 
     channel.enable = false; # no need for channels with flakes
