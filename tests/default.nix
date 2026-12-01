@@ -228,6 +228,16 @@ let
       expected = [ "default.target" ];
     };
 
+    # The Razer switch sets the OpenRazer group again when a Razer driver binds
+    testRazerGroupOnBind =
+      let
+        hasRule = config: lib.all (s: lib.hasInfix s config.services.udev.extraRules) [ ''ACTION=="bind"'' ''DRIVER=="razerkbd|'' ];
+      in
+      {
+        expr = [ (hasRule (bareWith [{ my.hardware.razer.enable = true; }])) (hasRule bare.config) ];
+        expected = [ true false ];
+      };
+
     # Hardware tools are on by default and reach home-manager; WSL turns them off
     testHardwareToolsSwitch =
       let
