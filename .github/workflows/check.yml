@@ -36,7 +36,7 @@ jobs:
             *) range=() ;;
           esac
           unread='\.md$|^doc/|^(justfile|scripts/update-flake|\.envrc|\.gitignore|\.gitattributes|\.sops\.yaml|LICENSE)$'
-          linux='^home/apps/(hyprland[^/]*\.nix|weather\.jq|kde\.nix)$|^home/apps/quickshell/|^home/tools/(razer\.nix|blackwidow-colours\.(nix|sh)|hardware\.nix)$|^os/(linux|gui|hardware|servers|virtualisation)/|^machines/|^tests/(lib\.nix|vm-ssh\.nix)$|^tests/fixtures/'
+          linux='^home/apps/(hyprland[^/]*\.nix|weather\.jq|kde\.nix)$|^home/apps/quickshell/|^home/tools/(razer\.nix|blackwidow-colours\.(nix|sh)|hardware\.nix)$|^os/(linux|wsl|gui|hardware|servers|virtualisation)/|^machines/|^tests/(lib\.nix|vm-ssh\.nix)$|^tests/fixtures/'
           code=true
           darwin=true
           if [ ${#range[@]} -gt 0 ] && files=$(git diff --name-only "${range[@]}") && [ -n "$files" ]; then
@@ -46,7 +46,7 @@ jobs:
           fi
           printf 'code=%s\ndarwin=%s\n' "$code" "$darwin" | tee -a "$GITHUB_OUTPUT"
 
-  # Formatting, evaluation tests, evaluation of every configuration (the Darwin home and system included)
+  # Formatting, evaluation tests, evaluation of every configuration (the Darwin home and system and the WSL system included)
   # and the WSL home build
   flake-check:
     needs: changes

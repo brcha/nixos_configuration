@@ -1,6 +1,6 @@
 # AGENTS.md — os/ (NixOS and nix-darwin)
 
-- `nixosModules.default` holds every switchable module but not `nixosModules.linux` or `nixosModules.home`. `buildSystem` adds `default`, `linux` (on `linux`) and `home` (with `my.platform.homeManaged`); on `darwin` it adds `darwinModules.default` and `darwinModules.home`. A host imports only its own files, and a VM test node imports `platformModules`.
+- `nixosModules.default` holds every switchable module but not `nixosModules.linux` or `nixosModules.home`. `buildSystem` adds `default`, `linux` (on `linux`) or `wsl` (on `wsl`), and `home` (with `my.platform.homeManaged`); on `darwin` it adds `darwinModules.default` and `darwinModules.home`. A host imports only its own files, and a VM test node imports `platformModules`.
 - The module that owns a vendor group (`docker`, `vboxusers`, `openrazer`) adds the user to it.
 
 ## Values left here on purpose

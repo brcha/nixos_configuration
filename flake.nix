@@ -55,6 +55,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # NixOS-WSL, for NixOS under WSL
+    nixos-wsl = {
+      url = "github:nix-community/NixOS-WSL/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Secrets managment
     sops-nix = {
       url = "github:Mic92/sops-nix";

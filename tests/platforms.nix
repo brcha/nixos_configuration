@@ -1,5 +1,5 @@
 # Configurations for platforms this repository has no host for yet: home-only systems for
-# Darwin and WSL, and a nix-darwin system with the user's home
+# Darwin and WSL, and nix-darwin and NixOS-WSL systems with the user's home
 { buildSystem }:
 
 {
@@ -21,6 +21,14 @@
     modules = [{
       nixpkgs.hostPlatform = "aarch64-darwin";
       system.stateVersion = 7;
+    }];
+  };
+
+  systems.wsl = buildSystem {
+    platform.os = "wsl";
+    modules = [{
+      nixpkgs.hostPlatform = "x86_64-linux";
+      system.stateVersion = "26.05";
     }];
   };
 }
