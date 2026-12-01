@@ -30,9 +30,9 @@ neutral host="wuwei" rev="":
     nix eval --raw --impure --expr "import {{justfile_directory()}}/scripts/neutral-toplevel.nix (builtins.getFlake \"$url\") \"{{host}}\""
     echo
 
-# Check that the Darwin and WSL home bundles evaluate
+# Check that the Darwin and WSL homes and the nix-darwin system evaluate
 platformcheck:
-    nix build --no-link .#platformChecks.darwin .#platformChecks.wsl
+    nix build --no-link .#platformChecks.darwin .#platformChecks.wsl .#platformChecks.darwin-system
 
 # Run the VM integration tests (slow: builds and boots VMs)
 vmtest:

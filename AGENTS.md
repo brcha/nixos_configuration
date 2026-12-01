@@ -8,21 +8,22 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 - [`home/development/AGENTS.md`](home/development/AGENTS.md) — development tools and Neovim
 - [`home/apps/AGENTS.md`](home/apps/AGENTS.md) — GUI applications, Hyprland and Quickshell
 - [`home/tools/AGENTS.md`](home/tools/AGENTS.md) — CLI tools and the shell
-- [`os/AGENTS.md`](os/AGENTS.md) — NixOS layer
+- [`os/AGENTS.md`](os/AGENTS.md) — system layer (NixOS and nix-darwin)
 - [`os/gui/AGENTS.md`](os/gui/AGENTS.md) — NixOS GUI modules
 - [`os/servers/AGENTS.md`](os/servers/AGENTS.md) — NixOS service modules
 - [`doc/hyprland.md`](doc/hyprland.md) — user documentation: the Hyprland keybindings. Update it whenever a bind changes
 
 ## Layers and switches
 
+- `os/` holds modules shared by NixOS and nix-darwin; a platform-only module goes in `os/linux/` or `os/darwin/` (`gui/`, `hardware/`, `servers/` and `virtualisation/` are NixOS-only).
 - `os/` and `home/` hold no machine values (paths, interface names, build limits, which switches are on): those go in `machines/<host>/`, set through the standard option.
 - Settings a machine may want different are `lib.mkDefault` in the shared module; the machine overrides only what differs.
-- Configurations are built with `buildSystem` (`lib/build-system.nix`) from `my.platform`: `osManaged` picks the builder, it adds the platform's shared modules (`homeManaged` adds `nixosModules.home`) and passes `flakeArgs`; platform defaults key on `my.platform.os`, never on separate bundles.
+- Configurations are built with `buildSystem` (`lib/build-system.nix`) from `my.platform`: `osManaged` and `os` pick the builder (NixOS, nix-darwin or a standalone home), it adds the platform's shared modules (`homeManaged` adds `nixosModules.home` or `darwinModules.home`) and passes `flakeArgs`; platform defaults key on `my.platform.os`, never on separate bundles.
 - A host is built with `buildSystem "<host>"`, which reads its `my.platform` from `machines/<host>/platform.nix` before evaluating the machine and sets `networking.hostName` to `<host>`; the machine's modules set neither.
 - Every optional module is behind a `my.*` switch, off by default; the machine turns it on in `machines/<host>/default.nix`.
 - A group child defaults to its group switch (`lib/group.nix`); `my.virtualisation.virtualbox` is the exception and stays off unless set.
 - Add a `my.*` option only for a switch or for a value with no standard option.
-- Shared switches are declared in `options/default.nix` and must be added to the list `nixosModules.home` forwards to home-manager (`os/default.nix`); NixOS-only switches are declared next to their module in `os/`.
+- Shared switches are declared in `options/default.nix` and must be added to the list `os/home.nix` forwards to home-manager; NixOS-only switches are declared next to their module in `os/`.
 - A service module configures only its own service; shared concerns (firewalld zones, nameservers) live in their own `os/` module, and a service only plugs itself in.
 - `home/apps/` holds GUI applications only; a package that always builds a GUI goes there even when it also ships CLI tools. `home/development/` and `home/tools/` hold CLI tools only.
 - Settings that only make sense with a GUI (default browser, MIME handlers) are gated on the switch of the app that provides the GUI.

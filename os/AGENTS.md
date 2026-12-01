@@ -1,13 +1,13 @@
-# AGENTS.md — os/
+# AGENTS.md — os/ (NixOS and nix-darwin)
 
-- `nixosModules.default` holds every switchable module but not `nixosModules.linux` or `nixosModules.home`. `buildSystem` adds `default`, `linux` (on `linux`) and `home` (with `my.platform.homeManaged`); a host imports only its own files, and a VM test node imports `platformModules`.
+- `nixosModules.default` holds every switchable module but not `nixosModules.linux` or `nixosModules.home`. `buildSystem` adds `default`, `linux` (on `linux`) and `home` (with `my.platform.homeManaged`); on `darwin` it adds `darwinModules.default` and `darwinModules.home`. A host imports only its own files, and a VM test node imports `platformModules`.
 - The module that owns a vendor group (`docker`, `vboxusers`, `openrazer`) adds the user to it.
 
 ## Values left here on purpose
 
 - `servers/lldap.nix`: `dc=brcha,dc=com`, `admin@brcha.com` and a plaintext test password. LLDAP is off everywhere; before deploying it, move the password to sops with a newly generated one.
-- The `brcha-password` secret name in `sops.nix` and `users.nix` (waits for the secrets split, issue #5).
-- The `brcha-` prefix of the boot entry tag in `base.nix`.
+- The `brcha-password` secret name in `linux/users.nix` (waits for the secrets split, issue #5).
+- The `brcha-` prefix of the boot entry tag in `linux/base.nix`.
 - The age key path `/nix/secret/keys.txt` in `sops.nix` (retired with the secrets split, issue #5).
 - The tailnet domain `polecat-grue.ts.net` (DNS delegate, search domain and SmartDNS rule) in `servers/tailscale.nix`: one tailnet for all hosts.
 - The PostgreSQL roles and databases `finland` and `salmonquail` with local `trust` authentication in `servers/postgresql.nix`, and the SalmonQuail ports and virtual hosts in `servers/salmonquail.nix`: development setups, off everywhere.

@@ -21,6 +21,10 @@ let
       [ self.nixosModules.default ]
       ++ lib.optional p.homeManaged self.nixosModules.home
       ++ [ self.nixosModules.linux { my.platform = p; } ]
+    else if p.os == "darwin" then
+      [ self.darwinModules.default ]
+      ++ lib.optional p.homeManaged self.darwinModules.home
+      ++ [{ my.platform = p; }]
     else
       throw "buildSystem: an OS-managed ${p.os} system is not supported yet";
 
@@ -29,7 +33,7 @@ let
     if !p.osManaged && !p.homeManaged then
       throw "buildSystem: a configuration needs osManaged or homeManaged"
     else if p.osManaged then
-      inputs.nixpkgs.lib.nixosSystem
+      (if p.os == "darwin" then inputs.nix-darwin.lib.darwinSystem else inputs.nixpkgs.lib.nixosSystem)
         {
           specialArgs = flakeArgs;
           modules = platformModules p ++ modules;

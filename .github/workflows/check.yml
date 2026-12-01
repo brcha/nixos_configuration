@@ -13,7 +13,7 @@ jobs:
   # What the change can affect. The builds below are skipped by `if:` rather than by path filters,
   # because a skipped job still satisfies a required check.
   # - code: something the flake reads changed (anything outside `unread`, the documentation and tool-only files)
-  # - darwin: something that can change the Darwin home changed (anything outside `unread` and
+  # - darwin: something that can change the Darwin configurations changed (anything outside `unread` and
   #   `linux`). Every file matching `linux` must keep its whole configuration behind a switch that
   #   the Darwin platform defaults leave off, or behind pkgs.stdenv.isLinux; otherwise take it out of the pattern
   changes:
@@ -36,7 +36,7 @@ jobs:
             *) range=() ;;
           esac
           unread='\.md$|^doc/|^(justfile|scripts/update-flake|\.envrc|\.gitignore|\.gitattributes|\.sops\.yaml|LICENSE)$'
-          linux='^home/apps/(hyprland[^/]*\.nix|weather\.jq|kde\.nix)$|^home/apps/quickshell/|^home/tools/(razer\.nix|blackwidow-colours\.(nix|sh)|hardware\.nix)$|^os/|^machines/|^tests/(lib\.nix|vm-ssh\.nix)$|^tests/fixtures/'
+          linux='^home/apps/(hyprland[^/]*\.nix|weather\.jq|kde\.nix)$|^home/apps/quickshell/|^home/tools/(razer\.nix|blackwidow-colours\.(nix|sh)|hardware\.nix)$|^os/(linux|gui|hardware|servers|virtualisation)/|^machines/|^tests/(lib\.nix|vm-ssh\.nix)$|^tests/fixtures/'
           code=true
           darwin=true
           if [ ${#range[@]} -gt 0 ] && files=$(git diff --name-only "${range[@]}") && [ -n "$files" ]; then
@@ -46,7 +46,7 @@ jobs:
           fi
           printf 'code=%s\ndarwin=%s\n' "$code" "$darwin" | tee -a "$GITHUB_OUTPUT"
 
-  # Formatting, evaluation tests, evaluation of every configuration (the Darwin home included)
+  # Formatting, evaluation tests, evaluation of every configuration (the Darwin home and system included)
   # and the WSL home build
   flake-check:
     needs: changes
@@ -82,10 +82,10 @@ jobs:
           path: ${{ runner.temp }}/nix-cache
           key: ${{ steps.nix-cache.outputs.cache-primary-key }}
 
-  # The Darwin home, built for real
+  # The nix-darwin system with the user's home, built for real
   platform-macos:
     needs: changes
-    # Skipped when only `unread` or `linux` files changed; flake-check still evaluates the Darwin home
+    # Skipped when only `unread` or `linux` files changed; flake-check still evaluates the Darwin configurations
     if: ${{ !cancelled() && needs.changes.outputs.darwin != 'false' }}
     runs-on: macos-latest
     steps:
@@ -105,7 +105,7 @@ jobs:
       # Created by the runner user, so the root-run daemon cannot own it and block the refill
       - run: mkdir -p "$RUNNER_TEMP/nix-cache"
       # Keep going, so one run reports every package that fails to build on macOS
-      - run: nix build --no-link -L --keep-going .#legacyPackages.x86_64-linux.platformHomes.darwin
+      - run: nix build --no-link -L --keep-going .#legacyPackages.x86_64-linux.platformSystems.darwin
       # Only when flake.lock has no cache yet; an existing entry cannot be overwritten.
       # A failed refill only skips the save: a broken cache must not fail the check
       - id: fill

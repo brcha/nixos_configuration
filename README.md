@@ -4,8 +4,22 @@ This repository contains my configuration for NixOS and home manager. This is a 
 
 - machines/ — contains root definitions of various machines (currently only one)
 - users/ — contains definitions for users
-- os/ — contains modules for the NixOS
+- os/ — contains system modules for NixOS and nix-darwin (platform-only ones in os/linux/ and os/darwin/)
 - home/ — contains modules for the home-manager
+
+## Building and switching
+
+Every configuration is built by `buildSystem` (`lib/build-system.nix`) from its `my.platform`. A host lives in `machines/<host>/`, and `machines/<host>/platform.nix` says which kind of system it is.
+
+### NixOS (`os = "linux"`)
+
+Hosts are listed under `flake.nixosConfigurations` in `flake.nix` (`<host> = buildSystem "<host>";`). On the host, from this repository:
+
+```
+just build    # build without activating
+just boot     # activate at the next boot
+just switch   # activate now
+```
 
 ## Changes from original configuration
 
