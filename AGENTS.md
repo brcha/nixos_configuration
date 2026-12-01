@@ -34,7 +34,7 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 
 ## Commands
 
-- `just fmt` formats; `just check` runs the flake checks (formatting, evaluation tests, Darwin and WSL homes, script checks); `just build` builds without activating.
+- `just fmt` formats (inside `nix develop`, which provides `treefmt`); `just check` runs the flake checks (formatting, evaluation tests, Darwin and WSL homes, script checks); `just build` builds without activating.
 - `just vmtest` (needs KVM) after firewall or SSH changes.
 - `just update [inputs...]` updates inputs through its own pull request and must start on a clean `main`.
 
