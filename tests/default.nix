@@ -200,6 +200,17 @@ let
       expected = [ [ true true false ] [ true false false ] ];
     };
 
+    # The nix-darwin system gets the Darwin defaults and the user's home under /Users
+    testDarwinSystem =
+      let
+        config = platformSystems.darwin.config;
+        home = config.home-manager.users.${me};
+      in
+      {
+        expr = [ config.my.platform.os config.programs.zsh.enableAutosuggestions home.home.homeDirectory home.my.apps.enable home.my.tools.tex ];
+        expected = [ "darwin" true "/Users/${me}" true false ];
+      };
+
     # The NixOS Razer switch reaches home-manager and starts the colour unit at login
     testRazerColoursUnit = {
       expr = (withHomeWith [{ my.hardware.razer.enable = true; }]).home-manager.users.${me}.systemd.user.services.blackwidow-colours.Install.WantedBy;
@@ -260,7 +271,9 @@ let
 
   failures = lib.runTests tests;
 
-  platformHomes = import ./platforms.nix { inherit buildSystem; };
+  platforms = import ./platforms.nix { inherit buildSystem; };
+  platformHomes = platforms.homes;
+  platformSystems = platforms.systems;
 in
 {
   perSystem = { pkgs, ... }:
@@ -269,20 +282,26 @@ in
       platformChecks = lib.mapAttrs
         (name: home: pkgs.writeText "${name}-evaluates"
           (builtins.unsafeDiscardStringContext home.activationPackage.drvPath))
-        platformHomes;
+        platformHomes
+      // {
+        darwin-system = pkgs.writeText "darwin-system-evaluates"
+          (builtins.unsafeDiscardStringContext platformSystems.darwin.config.system.build.toplevel.drvPath);
+      };
     in
     {
       # Slow (builds VMs), so not under checks; run with `just vmtest`
       legacyPackages.vmTests.ssh = import ./vm-ssh.nix { inherit pkgs me flakeArgs platformModules; };
-      # Activation packages of the Darwin and WSL homes, built for real by CI
-      # (the Darwin one on a macOS runner)
+      # Activation packages of the Darwin and WSL homes; CI builds the WSL one
       legacyPackages.platformHomes = lib.mapAttrs (_: home: home.activationPackage) platformHomes;
-      # A quick local check of both homes, run with `just platformcheck`
+      # The nix-darwin system, built for real by CI on a macOS runner
+      legacyPackages.platformSystems = lib.mapAttrs (_: system: system.config.system.build.toplevel) platformSystems;
+      # A quick local check of the homes and the nix-darwin system, run with `just platformcheck`
       legacyPackages.platformChecks = platformChecks;
 
-      # The Darwin home can only be evaluated here (CI builds it on a macOS runner);
-      # the WSL home is built for real
+      # The Darwin configurations can only be evaluated here (CI builds the system on a
+      # macOS runner); the WSL home is built for real
       checks.darwin-home = platformChecks.darwin;
+      checks.darwin-system = platformChecks.darwin-system;
       checks.wsl-home = platformHomes.wsl.activationPackage;
 
       # The bar's weather filter on a saved wttr.in response, by day and by night

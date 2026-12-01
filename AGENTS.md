@@ -18,7 +18,7 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 - `os/` holds modules shared by NixOS and nix-darwin; a platform-only module goes in `os/linux/` or `os/darwin/` (`gui/`, `hardware/`, `servers/` and `virtualisation/` are NixOS-only).
 - `os/` and `home/` hold no machine values (paths, interface names, build limits, which switches are on): those go in `machines/<host>/`, set through the standard option.
 - Settings a machine may want different are `lib.mkDefault` in the shared module; the machine overrides only what differs.
-- Configurations are built with `buildSystem` (`lib/build-system.nix`) from `my.platform`: `osManaged` picks the builder, it adds the platform's shared modules (`homeManaged` adds `nixosModules.home`) and passes `flakeArgs`; platform defaults key on `my.platform.os`, never on separate bundles.
+- Configurations are built with `buildSystem` (`lib/build-system.nix`) from `my.platform`: `osManaged` and `os` pick the builder (NixOS, nix-darwin or a standalone home), it adds the platform's shared modules (`homeManaged` adds `nixosModules.home` or `darwinModules.home`) and passes `flakeArgs`; platform defaults key on `my.platform.os`, never on separate bundles.
 - A host is built with `buildSystem "<host>"`, which reads its `my.platform` from `machines/<host>/platform.nix` before evaluating the machine and sets `networking.hostName` to `<host>`; the machine's modules set neither.
 - Every optional module is behind a `my.*` switch, off by default; the machine turns it on in `machines/<host>/default.nix`.
 - A group child defaults to its group switch (`lib/group.nix`); `my.virtualisation.virtualbox` is the exception and stays off unless set.
