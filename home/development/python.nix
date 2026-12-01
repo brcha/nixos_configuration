@@ -14,6 +14,8 @@
           autopep8
           # Language server
           python-lsp-server
+          # For MCP servers started with the home python, such as Claude Code plugins
+          mcp
         ]))
       #    tensorman # Excellent utility to run tensorflow through docker easily
     ];
