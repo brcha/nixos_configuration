@@ -24,6 +24,7 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 - Every optional module is behind a `my.*` switch, off by default; the machine turns it on in `machines/<host>/default.nix`.
 - A group child defaults to its group switch (`lib/group.nix`); `my.virtualisation.virtualbox` is the exception and stays off unless set.
 - Add a `my.*` option only for a switch or for a value with no standard option.
+- An upstream package that nixpkgs lacks goes in `packages/<name>.nix` and enters `pkgs` through `flake.overlays.default`; modules list it like any other package.
 - Shared switches are declared in `options/default.nix` and must be added to the list `os/home.nix` forwards to home-manager; NixOS-only switches are declared next to their module in `os/`.
 - A service module configures only its own service; shared concerns (firewalld zones, nameservers) live in their own `os/` module, and a service only plugs itself in.
 - `home/apps/` holds GUI applications only; a package that always builds a GUI goes there even when it also ships CLI tools. `home/development/` and `home/tools/` hold CLI tools only.
