@@ -222,6 +222,21 @@ let
         expected = [ "wsl" me false false false false ];
       };
 
+    # The cloud storage switch enables the Proton Drive unit and trusts its cache
+    testProtonDrive =
+      let
+        config = withHomeWith [{ my.apps.cloud-storage = true; }];
+        cached = c: lib.elem "https://proton-drive-linux.cachix.org" c.nix.settings.substituters;
+      in
+      {
+        expr = [
+          (config.home-manager.users.${me}.xdg.configFile ? "systemd/user/graphical-session.target.wants/proton-drive.service")
+          (cached config)
+          (cached bare.config)
+        ];
+        expected = [ true true false ];
+      };
+
     # The NixOS Razer switch reaches home-manager and starts the colour unit at login
     testRazerColoursUnit = {
       expr = (withHomeWith [{ my.hardware.razer.enable = true; }]).home-manager.users.${me}.systemd.user.services.blackwidow-colours.Install.WantedBy;

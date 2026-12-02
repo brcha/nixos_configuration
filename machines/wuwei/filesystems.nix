@@ -116,6 +116,11 @@
     fsType = "zfs";
   };
 
+  fileSystems."/home/brcha/ProtonDrive" = {
+    device = "ztank/brcha/ProtonDrive";
+    fsType = "zfs";
+  };
+
   fileSystems."/home/brcha/tmp" = {
     device = "ztank/brcha/tmp";
     fsType = "zfs";

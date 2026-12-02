@@ -13,6 +13,7 @@ let
     "app-org.telegram.desktop@autostart.service"
     "app-org.kde.kgpg@autostart.service"
     "app-org.fkoehler.KTailctl@autostart.service"
+    "app-io.narl.proton\\x2ddrive\\x2dlinux\\x2dtray@autostart.service"
   ];
 
   # Flameshot has to use grim outside Plasma, but the setting lives in the
@@ -276,6 +277,7 @@ in
             hl.exec_cmd("uwsm app -- ${wait-for-tray} Telegram -autostart")
             hl.exec_cmd("uwsm app -- ${wait-for-tray} kgpg")
             hl.exec_cmd("uwsm app -- ${wait-for-tray} ktailctl")
+            hl.exec_cmd("uwsm app -- ${wait-for-tray} pdfs-tray")
             -- No autostart entry exists for these two (the XDG autostart does not cover them)
             hl.exec_cmd("uwsm app -- ${wait-for-tray} megasync")
             hl.exec_cmd("uwsm app -- ${wait-for-tray} onedrivegui")

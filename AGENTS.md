@@ -32,6 +32,7 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 - The WSL home gets no GUI applications.
 - Secrets go through sops (`secrets/`), never into Nix files.
 - Never change `system.stateVersion` or `home.stateVersion`: they change stateful defaults and are not upgrade switches.
+- A new `fileSystems` entry needs its dataset and its mountpoint directory created by hand before the switch.
 
 ## Commands
 

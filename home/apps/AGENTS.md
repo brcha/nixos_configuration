@@ -12,6 +12,7 @@
 - Keep packages that ship a D-Bus service or an XDG autostart file (a notification daemon, `networkmanagerapplet`) out of the profile; a Home Manager module that always installs its package (`services.swaync`, `services.mako`) cannot be used, so write that unit by hand.
 - Check such leaks in the Home Manager output (`home-manager-files`, `.config/systemd/user`), not in the NixOS `etc/systemd/user` tree.
 - UWSM runs XDG autostart: keep a Plasma autostart app out of Hyprland by adding its unit to `plasmaOnly` in `hyprland.nix`.
+- A `plasmaOnly` unit holds the systemd-escaped desktop file name (`systemd-escape`): a hyphen becomes `\x2d`, written `\\x2d` in Nix.
 - Start tray apps from the `hyprland.start` hook through `wait-for-tray`: an app started before the bar's tray exists gets no icon.
 - kded6 owns the StatusNotifierWatcher (`quickshell.service` loads it first), so tray registrations outlive Quickshell restarts; do not let Quickshell take the name.
 - Start applications with `uwsm app -- ...`, so each runs in its own scope and survives a Quickshell restart.
