@@ -4,6 +4,7 @@
   home.packages = available (with pkgs; [
     # Time tracking
     wakatime-cli
+    clockify-cli
 
     # Finance
     hledger

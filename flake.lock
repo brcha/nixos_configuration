@@ -23,6 +23,26 @@
         "type": "github"
       }
     },
+    "clockify-cli": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1789997811,
+        "narHash": "sha256-ZlFA8YRhpHiyRMP+Rkyf7CVhDeNtOonALSUIZeAM+iI=",
+        "owner": "lucassabreu",
+        "repo": "nur-packages",
+        "rev": "1008659c72162c80426035b1ab970da9e7e6b51d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lucassabreu",
+        "repo": "nur-packages",
+        "type": "github"
+      }
+    },
     "code-stats-zsh": {
       "flake": false,
       "locked": {
@@ -247,6 +267,7 @@
     "root": {
       "inputs": {
         "claude-desktop": "claude-desktop",
+        "clockify-cli": "clockify-cli",
         "code-stats-zsh": "code-stats-zsh",
         "flake-parts": "flake-parts",
         "grok-bot": "grok-bot",

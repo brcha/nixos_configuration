@@ -14,6 +14,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
     };
+    clockify-cli = {
+      url = "github:lucassabreu/nur-packages";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     grok-bot = {
       url = "github:aijorgenson/grokbot-nixos";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -152,6 +156,7 @@
         grok-bot = inputs.grok-bot.packages.${prev.stdenv.hostPlatform.system}.default
           or (throw "grok-bot is not available on ${prev.stdenv.hostPlatform.system}");
         proton-cal = final.callPackage ./packages/proton-cal.nix { };
+        clockify-cli = inputs.clockify-cli.packages.${prev.stdenv.hostPlatform.system}.clockify-cli;
       });
 
       flake.nixosConfigurations =
