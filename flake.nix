@@ -151,6 +151,7 @@
           or (throw "zen-browser is not available on ${prev.stdenv.hostPlatform.system}");
         grok-bot = inputs.grok-bot.packages.${prev.stdenv.hostPlatform.system}.default
           or (throw "grok-bot is not available on ${prev.stdenv.hostPlatform.system}");
+        proton-cal = final.callPackage ./packages/proton-cal.nix { };
       });
 
       flake.nixosConfigurations =

@@ -17,5 +17,8 @@
 
     # Todo.txt manager
     rtm.rtmcli
+
+    # Proton Calendar
+    proton-cal
   ]);
 }
