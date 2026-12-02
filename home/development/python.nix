@@ -17,6 +17,8 @@
           # For MCP servers started with the home python, such as Claude Code plugins
           mcp
         ]))
+      # Package manager; uvx runs Python tools on demand, like npx
+      uv
       #    tensorman # Excellent utility to run tensorflow through docker easily
     ];
   };
