@@ -264,6 +264,41 @@
         "type": "github"
       }
     },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1791456040,
+        "narHash": "sha256-H83yz/do+hjOO0uujHyH8RgtIQP2v7Mw+cLwcZK/xKc=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e7439b6b14ad3cc35d05608ebca9bce01a25f5f8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "proton-drive-linux": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_2"
+      },
+      "locked": {
+        "lastModified": 1795878153,
+        "narHash": "sha256-9ZMfJh68Bmrf4w5Bd3MeAQFi7ZRMUnFDz+Gv5g1TK/s=",
+        "owner": "narrrl",
+        "repo": "proton-drive-linux",
+        "rev": "153e8e9f139a87099dcef6ca01ed31224048219e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "narrrl",
+        "ref": "v4.0.0",
+        "repo": "proton-drive-linux",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "claude-desktop": "claude-desktop",
@@ -277,6 +312,7 @@
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "proton-drive-linux": "proton-drive-linux",
         "rtm": "rtm",
         "sops-nix": "sops-nix",
         "treefmt-nix": "treefmt-nix",

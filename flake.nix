@@ -30,6 +30,10 @@
       url = "github:youwen5/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # nixpkgs is not followed: upstream's binary cache only holds the build against its own lock
+    proton-drive-linux = {
+      url = "github:narrrl/proton-drive-linux/v4.0.0";
+    };
     # Prebuilt nix-index database, for comma and command-not-found
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
@@ -157,6 +161,8 @@
           or (throw "grok-bot is not available on ${prev.stdenv.hostPlatform.system}");
         proton-cal = final.callPackage ./packages/proton-cal.nix { };
         clockify-cli = inputs.clockify-cli.packages.${prev.stdenv.hostPlatform.system}.clockify-cli;
+        proton-drive-linux = inputs.proton-drive-linux.packages.${prev.stdenv.hostPlatform.system}.default
+          or (throw "proton-drive-linux is not available on ${prev.stdenv.hostPlatform.system}");
       });
 
       flake.nixosConfigurations =
