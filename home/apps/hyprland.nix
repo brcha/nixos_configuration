@@ -132,7 +132,8 @@ in
                 focus_on_activate = true,
             },
 
-            -- Mirrors the Plasma keyboard setup (kxkbrc); Super+Space toggles the layout (bound below)
+            -- Mirrors the Plasma keyboard setup (kxkbrc); Super+Space toggles the layout (bound below);
+            -- the lock screen's layout label (hyprland-shell.nix) lists the same layouts
             input = {
                 kb_layout     = "us,rs",
                 kb_variant    = ",yz",
@@ -154,7 +155,7 @@ in
 
         -- Keyboard layout (us / rs). A Hyprland bind swallows the key press; the
         -- xkb option grp:win_space_toggle let terminal apps see Super+Space as a space
-        hl.bind(mainMod .. " + space", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
+        hl.bind(mainMod .. " + space", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"), { locked = true })
 
         -- Windows
         hl.bind(mainMod .. " + Q", hl.dsp.window.close())

@@ -173,17 +173,26 @@ in
     programs.hyprlock = {
       enable = true;
       settings = {
-        general.hide_cursor = true;
-
         background = [{ color = "rgba(25, 20, 20, 1.0)"; }];
 
-        label = [{
-          text = "$TIME";
-          font_size = 64;
-          position = "0, 80";
-          halign = "center";
-          valign = "center";
-        }];
+        label = [
+          {
+            text = "$TIME";
+            font_size = 64;
+            position = "0, 80";
+            halign = "center";
+            valign = "center";
+          }
+          {
+            # The click needs the pointer shown, so general.hide_cursor stays off
+            text = "$LAYOUT[us,rs]";
+            font_size = 20;
+            position = "0, -140";
+            halign = "center";
+            valign = "center";
+            onclick = "hyprctl switchxkblayout all next";
+          }
+        ];
 
         input-field = [{
           size = "300, 50";
@@ -198,7 +207,8 @@ in
       enable = true;
       settings = {
         general = {
-          lock_cmd = "pidof hyprlock || hyprlock";
+          # Lock with the first layout active; ";" so a failed hyprctl never stops the lock
+          lock_cmd = "hyprctl switchxkblayout all 0; pidof hyprlock || hyprlock";
           before_sleep_cmd = "loginctl lock-session";
           after_sleep_cmd = "hyprctl dispatch 'hl.dsp.dpms({ action = \"enable\" })'";
         };
