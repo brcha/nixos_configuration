@@ -6,7 +6,7 @@ In SDDM, pick the Hyprland entry marked `uwsm-managed`; the plain `Hyprland` ent
 
 ## Keybindings
 
-`Super` is the main modifier. `Super+Space` switches the keyboard layout (us / rs).
+`Super` is the main modifier. `Super+Space` switches the keyboard layout (us / rs). It also works on the lock screen, which shows the layout under the password field; a click on it switches too. Locking switches to `us`.
 
 ### Programs
 
