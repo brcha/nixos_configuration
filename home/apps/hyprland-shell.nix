@@ -36,6 +36,9 @@ let
   # Shown until the first Bing image has been downloaded
   fallbackWallpaper = "${pkgs.kdePackages.plasma-workspace-wallpapers}/share/wallpapers/ScarletTree/contents/images_dark/5120x2880.png";
 
+  # The lock screen's fixed path to the wallpaper; no .jpg, so the script's *.jpg handling skips it
+  lockWallpaper = "${config.xdg.cacheHome}/bing-wallpaper/current";
+
   # Bing picture of the day, like Plasma's: the image is saved under its date, so
   # hyprpaper never sees new content behind a path it has already loaded. Without
   # a network the newest saved image is used. hyprpaper accepts an empty monitor
@@ -55,6 +58,7 @@ let
       rm -f "$file.part"
     fi
     file=$(ls -1 "$dir"/*.jpg 2>/dev/null | tail -n 1)
+    ln -sfn "''${file:-${fallbackWallpaper}}" "${lockWallpaper}"
     [ -n "$file" ] || exit 0
     # hyprpaper may still be starting at login
     for _ in $(seq 10); do
@@ -173,7 +177,7 @@ in
     programs.hyprlock = {
       enable = true;
       settings = {
-        background = [{ color = "rgba(25, 20, 20, 1.0)"; }];
+        background = [{ path = lockWallpaper; color = "rgba(25, 20, 20, 1.0)"; }];
 
         label = [
           {
