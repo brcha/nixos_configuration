@@ -12,6 +12,7 @@ in
         signing = {
           key = me.gitSignKey;
           signByDefault = true;
+          format = me.gitSignFormat;
         };
         settings = {
           user = {
@@ -20,7 +21,6 @@ in
           };
           features.manyFiles = true;
           init.defaultBranch = "main";
-          gpg.format = me.gitSignFormat;
           push.default = "simple";
           pull.rebase = true;
           core.autocrlf = "input";

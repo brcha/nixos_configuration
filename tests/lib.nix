@@ -7,9 +7,13 @@ let
     nixpkgs.hostPlatform = "x86_64-linux";
     boot.loader.grub.devices = [ "nodev" ];
     fileSystems."/" = { device = "none"; fsType = "tmpfs"; };
-    system.stateVersion = "25.11";
+    system.stateVersion = "26.05";
     # Test hosts have no host name of their own, and the secrets file must exist
     sops.defaultSopsFile = ../secrets/hosts/wuwei.yaml;
+  };
+  # Separate from stub: bare has no home-manager option
+  homeStub = { flake, ... }: {
+    home-manager.users.${flake.config.people.me}.home.stateVersion = "26.05";
   };
 in
 rec {
@@ -22,7 +26,7 @@ rec {
   # A desktop-like host with the user's home-manager setup
   withHome = buildSystem {
     platform.os = "linux";
-    modules = [ stub ];
+    modules = [ stub homeStub ];
   };
 
   # Configuration of the bare host with extra modules

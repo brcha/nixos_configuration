@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, flake, ... }:
 
 {
   imports = [
@@ -45,11 +45,8 @@
   };
 
   system = {
-    # This value determines the NixOS release with which your system is to be
-    # compatible, in order to avoid breaking some software such as database
-    # servers. You should change this only after NixOS release notes say you
-    # should.
-    stateVersion = "22.05";
+    # Bumped with each release upgrade of this machine, never on its own
+    stateVersion = "26.05";
 
     # Disable autoupgrade
     autoUpgrade = {
@@ -57,5 +54,7 @@
       allowReboot = false;
     };
   };
+
+  home-manager.users.${flake.config.people.me}.home.stateVersion = "26.05";
 
 }
