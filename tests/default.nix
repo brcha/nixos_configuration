@@ -222,6 +222,15 @@ let
         expected = [ "wsl" me false false false false ];
       };
 
+    # The system file follows the host name, the home file the user name
+    testSopsDefaultFiles = {
+      expr = [
+        (lib.hasSuffix "/secrets/users/${me}.yaml" withHome.config.home-manager.users.${me}.sops.defaultSopsFile)
+        (lib.hasSuffix "/secrets/hosts/wuwei.yaml" config.flake.nixosConfigurations.wuwei.config.sops.defaultSopsFile)
+      ];
+      expected = [ true true ];
+    };
+
     # The cloud storage switch enables the Proton Drive unit and trusts its cache
     testProtonDrive =
       let

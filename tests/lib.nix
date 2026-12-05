@@ -8,6 +8,8 @@ let
     boot.loader.grub.devices = [ "nodev" ];
     fileSystems."/" = { device = "none"; fsType = "tmpfs"; };
     system.stateVersion = "25.11";
+    # Test hosts have no host name of their own, and the secrets file must exist
+    sops.defaultSopsFile = ../secrets/hosts/wuwei.yaml;
   };
 in
 rec {

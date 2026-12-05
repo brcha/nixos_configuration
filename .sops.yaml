@@ -1,7 +1,13 @@
 keys:
   - &admin_brcha age1d0lsevk36mmld4s9n2pnzy66m4w6r4szvart3wgy70sfaj47wa9szxxjpk
+  - &host_wuwei age19sx4qsev92u3k4ke64an6cfyjv0jz486p78k4u06c8vhffrsqedsgevgkv
 creation_rules:
-  - path_regex: secrets/[^/]+\.(yaml|json|env|ini)$
+  - path_regex: secrets/hosts/wuwei\.yaml$
+    key_groups:
+      - age:
+          - *admin_brcha
+          - *host_wuwei
+  - path_regex: secrets/users/brcha\.yaml$
     key_groups:
       - age:
           - *admin_brcha

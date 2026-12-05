@@ -6,7 +6,6 @@
 ## Values left here on purpose
 
 - `servers/lldap.nix`: `dc=brcha,dc=com`, `admin@brcha.com` and a plaintext test password. LLDAP is off everywhere; before deploying it, move the password to sops with a newly generated one.
-- The `brcha-password` secret name in `linux/users.nix` (waits for the secrets split, issue #5).
 - The `brcha-` prefix of the boot entry tag in `linux/base.nix`.
 - The age key path `/nix/secret/keys.txt` in `sops.nix` (retired with the secrets split, issue #5).
 - The tailnet domain `polecat-grue.ts.net` (DNS delegate, search domain and SmartDNS rule) in `servers/tailscale.nix`: one tailnet for all hosts.
