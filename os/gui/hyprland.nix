@@ -17,6 +17,9 @@
     # otherwise fall back to the default on every boot.
     services.displayManager.defaultSession = "hyprland-uwsm";
 
+    # The Hyprland session mounts removable drives through udisks2
+    services.udisks2.enable = true;
+
     # Hyprland's own portal for screen sharing and global shortcuts, KDE's for
     # file dialogs and the colour scheme, GTK as the fallback; KWallet's for
     # secrets (its portal file is kwallet.portal, and kde.portal lacks Secret)
