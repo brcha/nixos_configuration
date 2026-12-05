@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, flake, ... }:
 
 {
   imports = [
@@ -57,5 +57,7 @@
       allowReboot = false;
     };
   };
+
+  home-manager.users.${flake.config.people.me}.home.stateVersion = "23.11";
 
 }
