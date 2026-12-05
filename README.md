@@ -30,9 +30,42 @@ just switch   # activate now
 ## Creating host keys
 
 ```
-# ssh-keygen -t ed25519 -N "" -f /persist/etc/ssh/ssh_host_ed25519_key -C "host_yourhostname_2000-00-00"
-# ssh-keygen -t ed25519 -N "" -f /persist/etc/ssh/ssh_boot_ed25519_key -C "boot_yourhostname_2000-00-00"
+# ssh-keygen -t ed25519 -N "" -f /persist/ssh/ssh_host_ed25519_key -C "host_yourhostname_2000-00-00"
+# ssh-keygen -t ed25519 -N "" -f /persist/ssh/ssh_boot_ed25519_key -C "boot_yourhostname_2000-00-00"
 ```
+
+## Secrets
+
+Secrets are encrypted with [sops](https://github.com/getsops/sops). `.sops.yaml` has one rule per file, which lists its recipients:
+
+- `secrets/hosts/<host>.yaml` — system secrets of one host, for the admin key and the host's key. The host decrypts it with its SSH host key (`services.openssh.hostKeys`).
+- `secrets/users/<user>.yaml` — home-manager secrets of one user, for the admin key and the user key of every other machine that has the home. The home decrypts it with `~/.config/sops/age/keys.txt`, which on a machine where secrets are edited holds the admin key.
+
+Run the commands below inside `nix develop`, which provides `sops` and `ssh-to-age`.
+
+### New NixOS host
+
+All of this comes before the first boot, which needs the host key to decrypt the user password.
+
+1. Create the host key on the new host's disk, at the path in `services.openssh.hostKeys` (`/etc/ssh/ssh_host_ed25519_key` unless the machine sets another one).
+2. Derive its age key: `ssh-to-age < ssh_host_ed25519_key.pub`
+3. In `.sops.yaml`, add that key under `keys` and add a rule for `secrets/hosts/<host>.yaml` with it and the admin key.
+4. On a machine with the admin key, run `sops secrets/hosts/<host>.yaml` and add the password hash (from `nix run nixpkgs#mkpasswd`) under the name that `hashedPasswordFile` has in `users/users.nix`.
+5. `git add` the new file: flakes see tracked files only.
+
+### New machine with the home
+
+1. Create a user key; this prints its public key:
+   ```
+   mkdir -p ~/.config/sops/age
+   nix shell nixpkgs#age -c age-keygen -o ~/.config/sops/age/keys.txt
+   ```
+2. In `.sops.yaml`, add the public key under `keys` and to the rule for `secrets/users/<user>.yaml`.
+3. On a machine that can already decrypt that file: `sops updatekeys secrets/users/<user>.yaml`
+
+### Editing
+
+On a machine with the admin key: `sops secrets/users/<user>.yaml` or `sops secrets/hosts/<host>.yaml`.
 
 ## Thanks
 

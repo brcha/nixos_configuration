@@ -222,6 +222,18 @@ let
         expected = [ "wsl" me false false false false ];
       };
 
+    # The system decrypts with the SSH host key only; its file follows the host name,
+    # the home file the user name
+    testSops = {
+      expr = [
+        bare.config.sops.age.keyFile
+        bare.config.sops.age.sshKeyPaths
+        (lib.hasSuffix "/secrets/users/${me}.yaml" withHome.config.home-manager.users.${me}.sops.defaultSopsFile)
+        (lib.hasSuffix "/secrets/hosts/wuwei.yaml" config.flake.nixosConfigurations.wuwei.config.sops.defaultSopsFile)
+      ];
+      expected = [ null [ "/etc/ssh/ssh_host_ed25519_key" ] true true ];
+    };
+
     # The cloud storage switch enables the Proton Drive unit and trusts its cache
     testProtonDrive =
       let

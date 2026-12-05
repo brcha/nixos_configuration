@@ -3,7 +3,7 @@ let
   me = flake.config.people.users.${flake.config.people.me};
 in
 {
-  sops.secrets.brcha-password.neededForUsers = true;
+  sops.secrets.${me.hashedPasswordFile}.neededForUsers = true;
 
   users = {
     defaultUserShell = pkgs.zsh;

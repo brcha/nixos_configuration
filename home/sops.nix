@@ -9,7 +9,7 @@ in
   ];
 
   sops = {
-    defaultSopsFile = self + /secrets/system.yaml;
+    defaultSopsFile = self + "/secrets/users/${config.home.username}.yaml";
     age = {
       keyFile = "${config.xdg.configHome}/sops/age/keys.txt";
       generateKey = false;

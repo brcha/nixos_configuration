@@ -13,6 +13,9 @@ pkgs.testers.runNixOSTest {
   nodes.server = { lib, pkgs, ... }: {
     imports = platformModules { os = "linux"; homeManaged = false; };
 
+    # The test node has no secrets file of its own, and the file must exist
+    sops.defaultSopsFile = ../secrets/hosts/wuwei.yaml;
+
     # The VM cannot decrypt the sops password
     users.users.${me} = {
       hashedPasswordFile = lib.mkForce null;

@@ -118,6 +118,7 @@
           packages = with pkgs; [
             just
             sops
+            ssh-to-age
           ];
         };
         # Helper apps
