@@ -30,7 +30,8 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 - `home/apps/` holds GUI applications only; a package that always builds a GUI goes there even when it also ships CLI tools. `home/development/` and `home/tools/` hold CLI tools only.
 - Settings that only make sense with a GUI (default browser, MIME handlers) are gated on the switch of the app that provides the GUI.
 - The WSL home gets no GUI applications.
-- Secrets go through sops (`secrets/`), never into Nix files.
+- Secrets go through sops, never into Nix files: system secrets in `secrets/hosts/<host>.yaml` and home-manager secrets in `secrets/users/<user>.yaml`, each its layer's `defaultSopsFile`; only a secret shared between hosts sets `sopsFile` (`secrets/services/<service>.yaml`), and `scripts/neutral-toplevel.nix` must then neutralise that path as well.
+- Every secrets file has its own rule in `.sops.yaml` (the admin key plus the keys of its readers: host keys from `ssh-to-age`, or a machine's own user key for a user file); no catch-all rule.
 - Never change `system.stateVersion` or `home.stateVersion`: they change stateful defaults and are not upgrade switches.
 - A new `fileSystems` entry needs its dataset and its mountpoint directory created by hand before the switch.
 
