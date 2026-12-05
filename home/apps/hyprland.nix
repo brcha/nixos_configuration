@@ -38,6 +38,20 @@ let
     exec "$@"
   '';
 
+  # Drives are mounted on request only; the ignore rule hides the loop image
+  # NixOS mounts /etc metadata from
+  udiskie-config = pkgs.writeText "udiskie.json" (builtins.toJSON {
+    program_options = {
+      automount = false;
+      tray = true;
+      appindicator = true;
+      file_manager = "uwsm app -- dolphin";
+    };
+    device_config = [
+      { loop_file = "/nix/store/*"; ignore = true; }
+    ];
+  });
+
   # Clockify always shows its window at start and has no start-hidden option, but
   # closing the window only hides it to the tray; do that once the window appears
   clockify-hidden = pkgs.writeShellScript "clockify-hidden" ''
@@ -279,6 +293,8 @@ in
             hl.exec_cmd("uwsm app -- ${wait-for-tray} kgpg")
             hl.exec_cmd("uwsm app -- ${wait-for-tray} ktailctl")
             hl.exec_cmd("uwsm app -- ${wait-for-tray} pdfs-tray")
+            -- Not Home Manager's services.udiskie: its unit would also start in Plasma
+            hl.exec_cmd("uwsm app -- ${wait-for-tray} ${pkgs.udiskie}/bin/udiskie --config=${udiskie-config}")
             -- No autostart entry exists for these two (the XDG autostart does not cover them)
             hl.exec_cmd("uwsm app -- ${wait-for-tray} megasync")
             hl.exec_cmd("uwsm app -- ${wait-for-tray} onedrivegui")
