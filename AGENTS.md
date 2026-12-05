@@ -32,7 +32,10 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 - The WSL home gets no GUI applications.
 - Secrets go through sops, never into Nix files: system secrets in `secrets/hosts/<host>.yaml` and home-manager secrets in `secrets/users/<user>.yaml`, each its layer's `defaultSopsFile`; only a secret shared between hosts sets `sopsFile` (`secrets/services/<service>.yaml`), and `scripts/neutral-toplevel.nix` must then neutralise that path as well.
 - Every secrets file has its own rule in `.sops.yaml` (the admin key plus the keys of its readers: host keys from `ssh-to-age`, or a machine's own user key for a user file); no catch-all rule.
-- Never change `system.stateVersion` or `home.stateVersion`: they change stateful defaults and are not upgrade switches.
+- `system.stateVersion` and `home.stateVersion` are set per configuration (`machines/<host>/`, or the configuration's own modules), never in `os/`, `home/` or `buildSystem`.
+- Bump a machine's stateVersions with its NixOS and home-manager release upgrade, never on their own.
+- Before a bump, read both release notes, force the new values with `extendModules` and `nix-diff` the system; migrate, pin in `machines/<host>/` or accept each difference, and list them in the pull request.
+- The test configurations (`tests/`) hold no state: they use the newest stateVersions and are bumped when the nixpkgs and home-manager inputs move to a new release.
 - A new `fileSystems` entry needs its dataset and its mountpoint directory created by hand before the switch.
 
 ## Commands
