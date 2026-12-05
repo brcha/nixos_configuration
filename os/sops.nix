@@ -1,5 +1,6 @@
 # Shared by NixOS and nix-darwin; os/default.nix imports the platform's sops-nix module,
-# and each secret is declared where it is used
+# and each secret is declared where it is used. No key is set here: sops-nix decrypts with
+# the SSH host key.
 { flake, pkgs, lib, config, ... }:
 let
   inherit (flake) inputs;
@@ -8,9 +9,5 @@ in
 {
   sops = {
     defaultSopsFile = lib.mkDefault (self + "/secrets/hosts/${config.networking.hostName}.yaml");
-    age = {
-      keyFile = "/nix/secret/keys.txt";
-      generateKey = false;
-    };
   };
 }
