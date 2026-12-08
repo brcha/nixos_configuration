@@ -5,7 +5,7 @@
   config = lib.mkIf config.my.tools.tex {
     home.packages = with pkgs; [
       rubber
-      texlive.combined.scheme-full
+      texliveFull
 
       # Bibliography
       bibtex-tidy
