@@ -340,7 +340,6 @@ in
 
     programs.vicinae = {
       enable = true;
-      package = pkgs.unstable.vicinae; # 26.05 has 0.23
       systemd = {
         enable = true;
         inherit (config.wayland.systemd) target;

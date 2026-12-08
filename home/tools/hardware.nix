@@ -37,7 +37,7 @@
       cantoolz
 
       # Boot media and UEFI boot entries
-      unstable.bootiso
+      bootiso
       efibootmgr
     ];
   };

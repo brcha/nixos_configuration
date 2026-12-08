@@ -8,7 +8,7 @@
         telegram-desktop
 
         # Video conferencing
-        unstable.zoom-us
+        zoom-us
       ]);
     }
 

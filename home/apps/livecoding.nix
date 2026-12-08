@@ -1,9 +1,8 @@
 { config, lib, pkgs, ... }:
 
 let
-  # Only in the 26.11 tree; 26.05 has no tidal-cycles-full. Not pkgs.tidal, which is the
-  # TIDAL streaming client.
-  tidal = pkgs.unstable.tidal-cycles-full;
+  # Not pkgs.tidal, which is the TIDAL streaming client
+  tidal = pkgs.tidal-cycles-full;
 in
 {
   config = lib.mkIf (config.my.apps.livecoding && pkgs.stdenv.hostPlatform.isLinux) {

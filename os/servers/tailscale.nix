@@ -18,7 +18,6 @@ in
         # name (~.) to MagicDNS
         "--accept-dns=false"
       ];
-      package = pkgs.unstable.tailscale;
       # Opens the WireGuard port (41641/udp) so devices on the same network connect
       # directly and not through Tailscale's relay servers
       openFirewall = true;
