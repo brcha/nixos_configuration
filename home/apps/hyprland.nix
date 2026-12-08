@@ -2,7 +2,7 @@
 
 let
   # Plasma stays the default session, so nothing here may leak into it.
-  enabled = pkgs.stdenv.isLinux && config.my.hyprland.enable;
+  enabled = pkgs.stdenv.hostPlatform.isLinux && config.my.hyprland.enable;
 
   # Plasma autostart apps that should not start in Hyprland; UWSM runs XDG autostart
   plasmaOnly = [

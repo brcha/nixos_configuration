@@ -13,10 +13,10 @@
         yandex-disk
       ])
     # The upstream flake builds for Linux only
-    ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.proton-drive-linux ];
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.proton-drive-linux ];
 
     # The unit the package ships, enabled for the graphical session
-    xdg.configFile = lib.mkIf pkgs.stdenv.isLinux (
+    xdg.configFile = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
       let unit = "${pkgs.proton-drive-linux}/lib/systemd/user/proton-drive.service";
       in {
         "systemd/user/proton-drive.service".source = unit;
@@ -31,7 +31,7 @@
     );
 
     # Keeps ~/Yandex.Drive in sync; yandex-disk is Linux only
-    systemd.user.services.yandex-disk = lib.mkIf pkgs.stdenv.isLinux {
+    systemd.user.services.yandex-disk = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       Unit = {
         Description = "Yandex-disk service";
         After = [ "network.target" ];

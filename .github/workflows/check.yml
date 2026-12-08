@@ -15,7 +15,7 @@ jobs:
   # - code: something the flake reads changed (anything outside `unread`, the documentation and tool-only files)
   # - darwin: something that can change the Darwin configurations changed (anything outside `unread` and
   #   `linux`). Every file matching `linux` must keep its whole configuration behind a switch that
-  #   the Darwin platform defaults leave off, or behind pkgs.stdenv.isLinux; otherwise take it out of the pattern
+  #   the Darwin platform defaults leave off, or behind pkgs.stdenv.hostPlatform.isLinux; otherwise take it out of the pattern
   changes:
     runs-on: ubuntu-latest
     outputs:

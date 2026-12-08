@@ -4,7 +4,7 @@
   # Tools for real hardware and disks on Linux; WSL turns them off, and some
   # (bootiso, for example) need Linux-only dependencies that their own metadata
   # does not show, so the whole module is Linux-only
-  config = lib.mkIf (config.my.tools.hardware && pkgs.stdenv.isLinux) {
+  config = lib.mkIf (config.my.tools.hardware && pkgs.stdenv.hostPlatform.isLinux) {
     home.packages = with pkgs; [
       # Hardware information
       cpufrequtils

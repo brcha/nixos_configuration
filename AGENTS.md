@@ -56,6 +56,6 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 - `main` takes squash-merged pull requests only; the checks `flake-check` and `platform-macos` must pass.
 - The required checks match job names in `.github/workflows/check.yml`: renaming or removing those jobs means updating the "protect main" ruleset.
 - Skip a required job with an `if:` on the job, never with workflow `paths` filters: a workflow that does not start never reports its check.
-- A file matching the Linux-only pattern in `check.yml` keeps its configuration behind a switch the Darwin platform defaults leave off, or behind `pkgs.stdenv.isLinux`; otherwise take it out of the pattern.
+- A file matching the Linux-only pattern in `check.yml` keeps its configuration behind a switch the Darwin platform defaults leave off, or behind `pkgs.stdenv.hostPlatform.isLinux`; otherwise take it out of the pattern.
 - If the flake starts reading a file the `changes` job treats as unread, narrow that rule.
 - Input updates are committed as `build: update flake inputs`.

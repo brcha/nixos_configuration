@@ -10,7 +10,7 @@
       ])
     # Linux-only, though their metadata does not show it: NetworkManager's strongSwan
     # plugin, and the KDE-based Tailscale GUI
-    ++ lib.optionals pkgs.stdenv.isLinux [
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       pkgs.strongswanNM
       pkgs.ktailctl
     ];

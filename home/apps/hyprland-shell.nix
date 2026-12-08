@@ -4,7 +4,7 @@ let
   inherit (flake.config.people.users.${config.home.username}) location;
 
   # Plasma stays the default session, so nothing here may leak into it.
-  enabled = pkgs.stdenv.isLinux && config.my.hyprland.enable;
+  enabled = pkgs.stdenv.hostPlatform.isLinux && config.my.hyprland.enable;
 
   target = "wayland-session@hyprland.desktop.target";
 

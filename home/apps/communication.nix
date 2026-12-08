@@ -13,7 +13,7 @@
     }
 
     # Viber is the Flatpak com.viber.Viber, installed by hand
-    (lib.mkIf pkgs.stdenv.isLinux {
+    (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       # The host font directory the sandbox sees is a tree of links into the Nix store
       xdg.dataFile."flatpak/overrides/com.viber.Viber".text = ''
         [Context]

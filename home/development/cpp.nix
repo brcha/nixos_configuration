@@ -19,6 +19,6 @@
       neocmakelsp
     ]
     # Memory checker that works on Linux only
-    ++ lib.optional pkgs.stdenv.isLinux pkgs.valgrind;
+    ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.valgrind;
   };
 }

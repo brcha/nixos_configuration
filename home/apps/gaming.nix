@@ -2,7 +2,7 @@
 
 {
   # Steam and Proton are Linux-only
-  config = lib.mkIf (config.my.apps.gaming && pkgs.stdenv.isLinux) {
+  config = lib.mkIf (config.my.apps.gaming && pkgs.stdenv.hostPlatform.isLinux) {
     home.packages =
       let
         steam = pkgs.steam.override {
