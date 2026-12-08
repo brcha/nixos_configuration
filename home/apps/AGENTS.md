@@ -5,6 +5,7 @@
 - Change font rendering in `fonts.nix`, not System Settings: KDE's Fonts page rewrites the first file in `~/.config/fontconfig/conf.d/`, which is why those entries have `force = true`.
 - KDE theming and integration go in `kde.nix`.
 - Never run `superdirt-install`: its `Quarks.install` shadows the pinned quarks.
+- A JACK client gets PipeWire's JACK library from a wrapper, as `livecoding.nix` does; `services.pipewire.jack.enable` stays off (it exports `LD_LIBRARY_PATH` to every process).
 
 ## Hyprland
 

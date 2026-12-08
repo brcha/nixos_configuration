@@ -3,10 +3,23 @@
 let
   # Not pkgs.tidal, which is the TIDAL streaming client
   tidal = pkgs.tidal-cycles-full;
+  # scsynth only speaks JACK; the wrapper gives these programs PipeWire's JACK library
+  tidalJack = pkgs.symlinkJoin {
+    name = "${tidal.name}-pipewire-jack";
+    paths = [ tidal ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      # A wrong path would otherwise show up only as silence at run time
+      test -e ${pkgs.pipewire.jack}/lib/libjack.so.0
+      for program in $out/bin/*; do
+        wrapProgram "$program" --prefix LD_LIBRARY_PATH : ${pkgs.pipewire.jack}/lib
+      done
+    '';
+  };
 in
 {
   config = lib.mkIf (config.my.apps.livecoding && pkgs.stdenv.hostPlatform.isLinux) {
-    home.packages = [ tidal ];
+    home.packages = [ tidalJack ];
 
     xdg.configFile = {
       # Start script for `superdirt-start`; the package default is a bare `SuperDirt.start;`,
@@ -26,7 +39,7 @@ in
         return {
           ghci = "${tidal.passthru.ghcWithTidal}/bin/ghci",
           boot = "${tidal.passthru.tidalBoot}/share/tidal-cycles/BootTidal.hs",
-          sclang = "${tidal}/bin/sclang-with-superdirt",
+          sclang = "${tidalJack}/bin/sclang-with-superdirt",
           boot_scd = "${config.xdg.configHome}/tidal/boot.scd",
         }
       '';
