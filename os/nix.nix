@@ -22,7 +22,7 @@
     registry.nixpkgs.flake = flake.inputs.nixpkgs;
 
     settings = {
-      experimental-features = "nix-command flakes ca-derivations";
+      experimental-features = [ "nix-command" "flakes" "ca-derivations" ];
       auto-optimise-store = true;
 
       # Trusted users (add support for mac, eventhough it's not used yet)

@@ -4,7 +4,7 @@
   inputs = {
     # NixOS Packages
     nixpkgs = {
-      url = "github:nixos/nixpkgs/nixos-26.05";
+      url = "github:nixos/nixpkgs/nixos-26.11";
     };
     nixpkgs-unstable = {
       url = "github:nixos/nixpkgs/nixos-unstable";
@@ -53,19 +53,19 @@
 
     # Home manager (using unstable nixpkgs)
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # nix-darwin, for macOS systems
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # NixOS-WSL, for NixOS under WSL
     nixos-wsl = {
-      url = "github:nix-community/NixOS-WSL/release-26.05";
+      url = "github:nix-community/NixOS-WSL/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -156,6 +156,20 @@
         jackett = prev.jackett.overrideAttrs (_oldAttrs: {
           doCheck = false;
         });
+        # The VMware modules are installed unsigned, and the kernel modules tree needs each
+        # module's certificate. Drop this once nixpkgs signs them.
+        kernelPackagesExtensions = prev.kernelPackagesExtensions ++ [
+          (_: kernelPrev: {
+            vmware = kernelPrev.vmware.overrideAttrs (old: {
+              # After fixup, because stripping removes an appended signature
+              postFixup = (old.postFixup or "") + ''
+                for module in "$out"/lib/modules/*/misc/*.ko; do
+                  ${final.lib.getExe final.buildPackages.kmodigest} "$module"
+                done
+              '';
+            });
+          })
+        ];
         zen-browser = inputs.zen-browser.packages.${prev.stdenv.hostPlatform.system}.default
           or (throw "zen-browser is not available on ${prev.stdenv.hostPlatform.system}");
         grok-bot = inputs.grok-bot.packages.${prev.stdenv.hostPlatform.system}.default
