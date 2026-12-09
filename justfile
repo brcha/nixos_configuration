@@ -7,7 +7,7 @@ fmt:
 check:
     nix flake check
 
-# Update flake inputs (all, or the named ones), check and build them, and merge them through a pull request
+# Update flake inputs (all, or the named ones; with none named the hand-written packages are bumped too), check and build them, and merge them through a pull request
 update *inputs:
     scripts/update-flake {{inputs}}
 

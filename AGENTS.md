@@ -25,6 +25,7 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 - A group child defaults to its group switch (`lib/group.nix`); `my.virtualisation.virtualbox` is the exception and stays off unless set.
 - Add a `my.*` option only for a switch or for a value with no standard option.
 - An upstream package that nixpkgs lacks comes from upstream's own flake as an input when it ships one, otherwise from `packages/<name>.nix`; either way it enters `pkgs` through `flake.overlays.default`, and modules list it like any other package.
+- A `packages/<name>.nix` that a configuration uses is listed in `scripts/update-packages`; one that follows an untagged upstream is versioned `0-unstable-<commit date>` and listed with `--version=branch`.
 - Shared switches are declared in `options/default.nix` and must be added to the list `os/home.nix` forwards to home-manager; NixOS-only switches are declared next to their module in `os/`.
 - A service module configures only its own service; shared concerns (firewalld zones, nameservers) live in their own `os/` module, and a service only plugs itself in.
 - `home/apps/` holds GUI applications only; a package that always builds a GUI goes there even when it also ships CLI tools. `home/development/` and `home/tools/` hold CLI tools only.
@@ -42,7 +43,7 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 
 - `just fmt` formats (inside `nix develop`, which provides `treefmt`); `just check` runs the flake checks (formatting, evaluation tests, Darwin and WSL homes, script checks); `just build` builds without activating.
 - `just vmtest` (needs KVM) after firewall or SSH changes.
-- `just update [inputs...]` updates inputs through its own pull request and must start on a clean `main`.
+- `just update [inputs...]` updates inputs through its own pull request and must start on a clean `main`; with no inputs named it also bumps the packages listed in `scripts/update-packages`.
 
 ## Testing
 
@@ -58,4 +59,4 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 - Skip a required job with an `if:` on the job, never with workflow `paths` filters: a workflow that does not start never reports its check.
 - A file matching the Linux-only pattern in `check.yml` keeps its configuration behind a switch the Darwin platform defaults leave off, or behind `pkgs.stdenv.hostPlatform.isLinux`; otherwise take it out of the pattern.
 - If the flake starts reading a file the `changes` job treats as unread, narrow that rule.
-- Input updates are committed as `build: update flake inputs`.
+- Input updates are committed as `build: update flake inputs`, package bumps as `build: update packages`, both together as `build: update flake inputs and packages`.
