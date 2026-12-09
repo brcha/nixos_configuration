@@ -175,6 +175,7 @@
         grok-bot = inputs.grok-bot.packages.${prev.stdenv.hostPlatform.system}.default
           or (throw "grok-bot is not available on ${prev.stdenv.hostPlatform.system}");
         proton-cal = final.callPackage ./packages/proton-cal.nix { };
+        dnswalk = final.callPackage ./packages/dnswalk.nix { };
         clockify-cli = inputs.clockify-cli.packages.${prev.stdenv.hostPlatform.system}.clockify-cli;
         proton-drive-linux = inputs.proton-drive-linux.packages.${prev.stdenv.hostPlatform.system}.default
           or (throw "proton-drive-linux is not available on ${prev.stdenv.hostPlatform.system}");

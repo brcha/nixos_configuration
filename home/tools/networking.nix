@@ -13,5 +13,8 @@
     inetutils
     socat
     wget
+
+    # DNS zone checker
+    dnswalk
   ]);
 }
