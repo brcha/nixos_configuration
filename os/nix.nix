@@ -22,13 +22,13 @@
     registry.nixpkgs.flake = flake.inputs.nixpkgs;
 
     settings = {
-      experimental-features = "nix-command flakes ca-derivations";
+      experimental-features = [ "nix-command" "flakes" "ca-derivations" ];
       auto-optimise-store = true;
 
       # Trusted users (add support for mac, eventhough it's not used yet)
       trusted-users = [
         "root"
-        (if pkgs.stdenv.isDarwin then flake.config.people.me else "@wheel")
+        (if pkgs.stdenv.hostPlatform.isDarwin then flake.config.people.me else "@wheel")
       ];
 
       # workaround for https://github.com/NixOS/nix/issues/9574

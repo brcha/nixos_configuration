@@ -54,9 +54,6 @@ in
     enableUserSlices = true;
   };
 
-  # Enable systemd on initrd (not just for wuwei)
-  boot.initrd.systemd.enable = true;
-
   # Enable firware update
   services.fwupd.enable = true;
 

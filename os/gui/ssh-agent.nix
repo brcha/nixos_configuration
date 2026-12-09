@@ -7,6 +7,6 @@
 
     # gcr 3 provides the prompter gcr-ssh-agent asks key passphrases with;
     # only the gnome-keyring module adds it otherwise
-    services.dbus.packages = [ pkgs.gcr ];
+    services.dbus.packages = [ pkgs.gcr_3 ];
   };
 }

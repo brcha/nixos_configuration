@@ -5,6 +5,7 @@
 - Change font rendering in `fonts.nix`, not System Settings: KDE's Fonts page rewrites the first file in `~/.config/fontconfig/conf.d/`, which is why those entries have `force = true`.
 - KDE theming and integration go in `kde.nix`.
 - Never run `superdirt-install`: its `Quarks.install` shadows the pinned quarks.
+- A JACK client gets PipeWire's JACK library from a wrapper, as `livecoding.nix` does; `services.pipewire.jack.enable` stays off (it exports `LD_LIBRARY_PATH` to every process).
 
 ## Hyprland
 
@@ -16,7 +17,7 @@
 - Start tray apps from the `hyprland.start` hook through `wait-for-tray`: an app started before the bar's tray exists gets no icon.
 - kded6 owns the StatusNotifierWatcher (`quickshell.service` loads it first), so tray registrations outlive Quickshell restarts; do not let Quickshell take the name.
 - Start applications with `uwsm app -- ...`, so each runs in its own scope and survives a Quickshell restart.
-- Validate the Lua config with the store binary, `<programs.hyprland.package>/bin/Hyprland --verify-config --config <file>`, not the capability wrapper on `PATH`; prepend `hl.timer = function() end` to the copy, or verify mode crashes on exit. `hyprctl eval '<lua>'` queries the running compositor.
+- Validate the Lua config with the built package's binary, `<programs.hyprland.package>/bin/Hyprland --verify-config --config <file>` (the one on `PATH` belongs to the running generation). `hyprctl eval '<lua>'` queries the running compositor.
 - Home Manager owns `~/.config/hypr/hyprland.lua`: if Hyprland wrote a default one there, remove it before activating, or Home Manager aborts with "would be clobbered".
 
 ## Quickshell (`quickshell/`)

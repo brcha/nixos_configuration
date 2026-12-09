@@ -2,7 +2,7 @@
 
 let
   # Plasma stays the default session, so nothing here may leak into it.
-  enabled = pkgs.stdenv.isLinux && config.my.hyprland.enable;
+  enabled = pkgs.stdenv.hostPlatform.isLinux && config.my.hyprland.enable;
 
   # Plasma autostart apps that should not start in Hyprland; UWSM runs XDG autostart
   plasmaOnly = [
@@ -340,7 +340,6 @@ in
 
     programs.vicinae = {
       enable = true;
-      package = pkgs.unstable.vicinae; # 26.05 has 0.23
       systemd = {
         enable = true;
         inherit (config.wayland.systemd) target;

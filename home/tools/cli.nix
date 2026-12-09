@@ -34,7 +34,7 @@
   programs.fastfetch = {
     enable = true;
     # The Zpool module needs libzfs, which the default build leaves out
-    package = pkgs.fastfetch.override { zfsSupport = pkgs.stdenv.isLinux; };
+    package = pkgs.fastfetch.override { zfsSupport = pkgs.stdenv.hostPlatform.isLinux; };
     # fastfetch's default modules, with ZFS shown per pool instead of per mount.
     # Without ZFS the Zpool module prints nothing and Disk works as usual;
     # tmpfs is hidden for an impermanent root.

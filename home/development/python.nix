@@ -14,8 +14,9 @@
           autopep8
           # Language server
           python-lsp-server
-          # For MCP servers started with the home python, such as Claude Code plugins
-          mcp
+          # For MCP servers started with the home python, such as Claude Code plugins;
+          # they use the v1 server API
+          mcp_1
         ]))
       # Package manager; uvx runs Python tools on demand, like npx
       uv

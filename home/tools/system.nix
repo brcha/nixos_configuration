@@ -24,7 +24,7 @@
     python3Packages.xattr
 
     # Nix utilities
-    unstable.cachix
+    cachix
   ]);
 
   # `, <command>` runs a program from nixpkgs without installing it; the prebuilt

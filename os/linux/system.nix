@@ -5,11 +5,11 @@
 
   # Keep the journal of earlier boots, within bounds, and write it out often
   # enough to keep the last messages before a hang
-  services.journald.extraConfig = lib.mkDefault ''
-    SystemMaxUse=4G
-    MaxRetentionSec=3month
-    SyncIntervalSec=30s
-  '';
+  services.journald.settings.Journal = {
+    SystemMaxUse = lib.mkDefault "4G";
+    MaxRetentionSec = lib.mkDefault "3month";
+    SyncIntervalSec = lib.mkDefault "30s";
+  };
 
   # Compressed swap in RAM
   zramSwap = {

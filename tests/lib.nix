@@ -7,13 +7,13 @@ let
     nixpkgs.hostPlatform = "x86_64-linux";
     boot.loader.grub.devices = [ "nodev" ];
     fileSystems."/" = { device = "none"; fsType = "tmpfs"; };
-    system.stateVersion = "26.05";
+    system.stateVersion = "26.11";
     # Test hosts have no host name of their own, and the secrets file must exist
     sops.defaultSopsFile = ../secrets/hosts/wuwei.yaml;
   };
   # Separate from stub: bare has no home-manager option
   homeStub = { flake, ... }: {
-    home-manager.users.${flake.config.people.me}.home.stateVersion = "26.05";
+    home-manager.users.${flake.config.people.me}.home.stateVersion = "26.11";
   };
 in
 rec {

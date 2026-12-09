@@ -18,8 +18,6 @@ in
 
     environment.systemPackages = with pkgs; [
       qbittorrent-enhanced
-
-      popcorntime
     ];
 
     # Setup Sonarr
