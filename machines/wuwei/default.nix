@@ -46,7 +46,7 @@
 
   system = {
     # Bumped with each release upgrade of this machine, never on its own
-    stateVersion = "26.05";
+    stateVersion = "26.11";
 
     # Disable autoupgrade
     autoUpgrade = {
@@ -55,6 +55,6 @@
     };
   };
 
-  home-manager.users.${flake.config.people.me}.home.stateVersion = "26.05";
+  home-manager.users.${flake.config.people.me}.home.stateVersion = "26.11";
 
 }
