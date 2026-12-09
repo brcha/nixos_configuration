@@ -421,6 +421,36 @@ in
         touch $out
       '';
 
+      # The version list filter on lines of a real closure comparison, colour escapes included
+      checks.version-changes = pkgs.runCommand "version-changes" { } ''
+        printf '%b\n' \
+          'akonadi: 26.04.3 → 26.08.3, \033[31;1m270.0 KiB\033[0m' \
+          'breeze: 6.6.6, 6.6.6-qt5 → 6.8.4, 6.8.4-qt5, \033[32;1m-925.3 KiB\033[0m' \
+          'OVMF: 202602 → 202611' \
+          'fuse: 2.9.9, 3.17.4 → ∅, \033[32;1m-356.1 KiB\033[0m' \
+          'aws-lc: ∅ → 5.14.0, \033[31;1m3.2 MiB\033[0m' \
+          'X11: \033[31;1m15.5 MiB\033[0m' \
+          'SDL2_image: \033[32;1m-78.7 KiB\033[0m' \
+          'chfn.pam: ε → ∅' \
+          'appimage-run: ε → 0, 0-fhsenv, 0-fhsenv-profile' \
+          'nixos-system-wuwei-brcha: ∅ → 89651c3-26.11.20261203.dd3cfca, \033[31;1m25.0 KiB\033[0m' \
+          'nixos-system-wuwei-brcha-f1b1fb3: 26.11.20261203.dd3cfca → ∅, \033[32;1m-25.0 KiB\033[0m' \
+          > in
+        printf '%s\n' \
+          'akonadi: 26.04.3 → 26.08.3' \
+          'breeze: 6.6.6, 6.6.6-qt5 → 6.8.4, 6.8.4-qt5' \
+          'OVMF: 202602 → 202611' \
+          'fuse: 2.9.9, 3.17.4 → ∅' \
+          'aws-lc: ∅ → 5.14.0' \
+          > expected
+        bash ${../scripts/version-changes} < in > out
+        diff expected out
+
+        bash ${../scripts/version-changes} < /dev/null > out
+        [ ! -s out ]
+        touch $out
+      '';
+
       checks.eval =
         if failures == [ ] then
           pkgs.runCommand "eval-tests" { } "touch $out"

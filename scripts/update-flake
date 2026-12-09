@@ -5,8 +5,12 @@
 # Usage: scripts/update-flake [input...]   (no inputs: update all of them and
 #                                           bump the packages with scripts/update-packages)
 #
-# - Nothing changed, or the local check or build fails: the update is
-#   discarded, the branch deleted, and you are back on main.
+# The commit and the pull request list the package versions that the update
+# changes in wuwei's system, compared with main (scripts/version-changes).
+#
+# - Nothing changed, or the local check or build fails, or that list cannot be
+#   produced: the update is discarded, the branch deleted, and you are back on
+#   main.
 # - A package whose bump fails stays as it was; the failure is reported again
 #   when the script ends, and the update goes on.
 # - CI fails after the pull request is open: the pull request stays open and
@@ -40,12 +44,15 @@ changed_inputs() {
 stage=start
 # The output of scripts/update-packages, one line per package; empty until it has run
 report=
+# Holds the link to the system built from main, which keeps it from garbage collection
+tmp=
 
 cleanup() {
   local status=$? failed
   # A second Ctrl+C must not interrupt the cleanup itself
   trap '' INT TERM
   set +e
+  [ -z "$tmp" ] || rm -rf "$tmp"
   case $stage in
     local)
       git restore flake.lock packages
@@ -115,8 +122,22 @@ else
   subject="build: update flake inputs"
 fi
 
+tmp=$(mktemp -d)
+# shortcut: wuwei is named, but just build builds the machine it runs on; derive the host once
+# a second NixOS machine runs updates
+nix build --out-link "$tmp/main" \
+  "git+file://$PWD?rev=$(git rev-parse HEAD)#nixosConfigurations.wuwei.config.system.build.toplevel"
+
 just check
 just build
+
+versions=$(nix store diff-closures "$tmp/main" ./result | scripts/version-changes)
+# shortcut: the list is not shortened, and GitHub rejects a pull request body over 65536
+# characters; trim it if an update ever gets there
+if [ -n "$versions" ]; then
+  echo "$versions"
+  body+=${body:+$'\n\n'}"Version changes:"$'\n'$versions
+fi
 
 git commit -q -F - flake.lock packages <<<"$subject"$'\n\n'"$body"
 stage=remote

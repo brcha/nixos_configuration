@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Keep the package version changes of a closure comparison, without the sizes.
+#
+# Usage: nix store diff-closures <old> <new> | scripts/version-changes
+#
+# Prints, in the order of the input:
+#   <name>: <old> → <new>
+#   <name>: ∅ → <new>   added
+#   <name>: <old> → ∅   removed
+# Dropped: size changes alone, paths without a version (ε) and the system itself, whose
+# name or version carries the git revision. No output is a valid result.
+#
+# The input is the text of an experimental Nix command: it can change with Nix.
+set -euo pipefail
+
+# shortcut: a path whose name only looks versioned (fc: ∅ → 53-user-aliases.conf) stays in the
+# list; filter such names if they get noisy
+# ε and → stay out of bracket expressions: in the C locale those match single bytes.
+# sed, not grep, which fails on an empty result.
+sed -n -E '
+  s/\x1b\[[0-9;]*m//g
+  /ε/d
+  /^nixos-system-/d
+  / → /!d
+  s/, [-+]?[0-9.]+ [KMGT]iB$//
+  p
+'
