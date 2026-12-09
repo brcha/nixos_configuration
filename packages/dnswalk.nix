@@ -2,8 +2,8 @@
 
 stdenvNoCC.mkDerivation {
   pname = "dnswalk";
-  # Untagged upstream; this commit is version 2.0.3 in its CHANGES file
-  version = "2.0.3";
+  # Untagged upstream, so the version is the date of the pinned commit
+  version = "0-unstable-2021-05-25";
 
   src = fetchFromGitHub {
     owner = "davebarr";

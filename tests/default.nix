@@ -383,6 +383,44 @@ in
         touch $out
       '';
 
+      # The package bump script against a stub nix: one bump, one failed bump that is restored
+      checks.update-packages = pkgs.runCommand "update-packages" { } ''
+        mkdir -p bin tree/scripts tree/packages
+        cp ${../scripts/update-packages} tree/scripts/update-packages
+        printf 'version = "1";\n# fixture\n' > tree/packages/proton-cal.nix
+        cp tree/packages/proton-cal.nix tree/packages/dnswalk.nix
+        cp tree/packages/dnswalk.nix dnswalk.orig
+        cat > bin/nix <<'EOF'
+        #!${pkgs.runtimeShell}
+        attr=''${!#}
+        name=''${attr%.version}
+        name=''${name##*.}
+        case $1 in
+          # nix eval --raw .#<set>.<name>.version
+          eval) sed -n 's/^version = "\(.*\)";/\1/p' packages/$name.nix | tr -d '\n' ;;
+          # nix run ... nix-update -- --flake <args> <set>.<name>
+          run)
+            sed -i 's/^version = ".*";/version = "2";/' packages/$name.nix
+            [ "$name" != dnswalk ]
+            ;;
+        esac
+        EOF
+        chmod +x bin/nix
+        export PATH=$PWD/bin:$PATH
+
+        # Exit status 0 although dnswalk failed; set -e in the build script ends it otherwise
+        bash tree/scripts/update-packages > out 2> /dev/null
+        grep -qxF 'proton-cal: 1 → 2' out
+        grep -qxF 'dnswalk: 1 (bump failed)' out
+        cmp tree/packages/dnswalk.nix dnswalk.orig
+        grep -qF 'version = "2";' tree/packages/proton-cal.nix
+
+        # The stub now writes the version the file already has
+        bash tree/scripts/update-packages > out 2> /dev/null
+        grep -qxF 'proton-cal: 2 (unchanged)' out
+        touch $out
+      '';
+
       checks.eval =
         if failures == [ ] then
           pkgs.runCommand "eval-tests" { } "touch $out"
