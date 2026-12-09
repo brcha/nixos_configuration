@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Bump the hand-written packages in packages/ to their newest upstream release or
+# commit, hashes included, with nix-update.
+#
+# Usage: scripts/update-packages   (no arguments; the packages are listed below)
+#
+# Prints one line per package on standard output; everything else goes to
+# standard error:
+#   <name>: <old> (unchanged)
+#   <name>: <old> → <new>
+#   <name>: <old> (new commit, same date)   a commit-versioned package moved within a day
+#   <name>: <old> (bump failed)             the file is restored; ? when the version is unreadable
+#
+# A failed bump does not fail the script: it exits 0 after the last package.
+# Ctrl+C restores the file of the package being bumped.
+set -euo pipefail
+
+# The packages exist only in the overlay, so they are reached through a host's package set
+pkgset=nixosConfigurations.wuwei.pkgs
+
+# A package name followed by its nix-update arguments
+entries=(
+  "proton-cal"
+  "dnswalk --version=branch"
+)
+
+cd "$(dirname "$0")/.."
+
+# The file of the package being bumped and its copy, for the exit trap
+current=''
+backup=''
+
+bump() {
+  local name=$1 old='' new changed=0
+  local attr=$pkgset.$name file=packages/$name.nix
+  shift
+
+  backup=$(mktemp)
+  cp "$file" "$backup"
+  current=$file
+
+  # Joined with && because set -e does not apply inside a list tested by if. The file is
+  # compared, not the version: two commits on one day give the same version.
+  if old=$(nix eval --raw ".#$attr.version") \
+    && nix run --inputs-from . nixpkgs#nix-update -- --flake "$@" "$attr" >&2 \
+    && { cmp -s "$file" "$backup" || { changed=1 && nix build --no-link ".#$attr" >&2; }; } \
+    && new=$(nix eval --raw ".#$attr.version"); then
+    if [ "$changed" = 0 ]; then
+      echo "$name: $old (unchanged)"
+    elif [ "$new" = "$old" ]; then
+      echo "$name: $old (new commit, same date)"
+    else
+      echo "$name: $old → $new"
+    fi
+  else
+    cp "$backup" "$file"
+    echo "$name: ${old:-?} (bump failed)"
+  fi
+
+  rm -f "$backup"
+  backup='' current=''
+}
+
+cleanup() {
+  local status=$?
+  # A second Ctrl+C must not interrupt the cleanup itself
+  trap '' INT TERM
+  set +e
+  [ -z "$backup" ] || { cp "$backup" "$current" && rm -f "$backup"; }
+  exit "$status"
+}
+
+trap 'exit 130' INT TERM
+trap cleanup EXIT
+
+for entry in "${entries[@]}"; do
+  # shellcheck disable=SC2086 # the entry is a name followed by arguments
+  bump $entry
+done
