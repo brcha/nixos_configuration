@@ -26,6 +26,7 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 - Add a `my.*` option only for a switch or for a value with no standard option.
 - An upstream package that nixpkgs lacks comes from upstream's own flake as an input when it ships one, otherwise from `packages/<name>.nix`; either way it enters `pkgs` through `flake.overlays.default`, and modules list it like any other package.
 - A `packages/<name>.nix` that a configuration uses is listed in `scripts/update-packages`; one that follows an untagged upstream is versioned `0-unstable-<commit date>` and listed with `--version=branch`.
+- `packages/smartdns-ui.nix` builds from `pkgs.smartdns.src` and is not listed there; when `just update` fails in its build because `plugin/smartdns-ui/Cargo.toml` changed, update the inputs by hand on a branch and regenerate `packages/smartdns-ui-Cargo.lock` (`cargo generate-lockfile`) in the same commit.
 - Shared switches are declared in `options/default.nix` and must be added to the list `os/home.nix` forwards to home-manager; NixOS-only switches are declared next to their module in `os/`.
 - A service module configures only its own service; shared concerns (firewalld zones, nameservers) live in their own `os/` module, and a service only plugs itself in.
 - `home/apps/` holds GUI applications only; a package that always builds a GUI goes there even when it also ships CLI tools. `home/development/` and `home/tools/` hold CLI tools only.

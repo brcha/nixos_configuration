@@ -22,6 +22,7 @@ pkgset=nixosConfigurations.wuwei.pkgs
 entries=(
   "proton-cal"
   "dnswalk --version=branch"
+  "smartdns-webui --version=branch"
 )
 
 cd "$(dirname "$0")/.."
