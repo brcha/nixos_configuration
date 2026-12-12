@@ -25,6 +25,7 @@
     servers = {
       avahi.enable = true;
       clamav.enable = true;
+      smartdns-ui.enable = true;
       syncthing.enable = true;
       tailscale.enable = true;
       tor.enable = true;

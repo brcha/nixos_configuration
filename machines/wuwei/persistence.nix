@@ -22,6 +22,9 @@
   systemd.tmpfiles.rules = [
     "L /var/lib/cups - - - - /persist/var/lib/cups"
     "L /var/lib/flatpak - - - - /persist/var/lib/flatpak"
+    # The dashboard's query log, statistics and a password changed in it
+    "d /persist/var/lib/smartdns 0750 root root -"
+    "L /var/lib/smartdns - - - - /persist/var/lib/smartdns"
   ];
 
   # Snapshots and backups of the ZFS datasets
