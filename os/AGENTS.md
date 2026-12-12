@@ -9,5 +9,5 @@
 - The `brcha-` prefix of the boot entry tag in `linux/base.nix`.
 - The tailnet domain `polecat-grue.ts.net` (DNS delegate, search domain and SmartDNS rule) in `servers/tailscale.nix`: one tailnet for all hosts.
 - The PostgreSQL roles and databases `finland` and `salmonquail` with local `trust` authentication in `servers/postgresql.nix`, and the SalmonQuail ports and virtual hosts in `servers/salmonquail.nix`: development setups, off everywhere.
-- The `.home` virtual host names in `gui/torrents.nix`, `servers/syncthing.nix` and `servers/lldap.nix` (the owner's local naming scheme).
+- The `.home` virtual host names in `gui/torrents.nix`, `servers/syncthing.nix`, `servers/lldap.nix` and `servers/smartdns-ui.nix` (the owner's local naming scheme).
 - The Samsung printer driver in `hardware/printing.nix`.

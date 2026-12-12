@@ -102,6 +102,24 @@ let
       ];
     };
 
+    # SmartDNS loads the dashboard itself; it listens on loopback and is published as smartdns.home
+    testSmartdnsUi = {
+      expr = with (bareWith [{ my.servers.smartdns-ui.enable = true; }]); [
+        (map (lib.hasSuffix "/lib/libsmartdns_ui.so") services.smartdns.settings.plugin)
+        services.smartdns.settings."smartdns-ui.ip"
+        services.smartdns.settings.conf-file
+        services.nginx.virtualHosts."smartdns.home".locations."/".proxyPass
+        (lib.elem "smartdns.home" networking.hosts."127.0.0.1")
+      ];
+      expected = [
+        [ true ]
+        [ "http://127.0.0.1:6080" ]
+        [ "/run/secrets/rendered/smartdns-ui.conf" ]
+        "http://127.0.0.1:6080"
+        true
+      ];
+    };
+
     testGuiGroup = {
       expr = with (bareWith [{ my.gui.enable = true; }]).my.gui; [ flatpak fonts sshAgent torrents ];
       expected = [ true true true true ];
