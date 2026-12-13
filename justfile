@@ -36,7 +36,7 @@ platformcheck:
 
 # Run the VM integration tests (slow: builds and boots VMs)
 vmtest:
-    nix build --no-link -L .#vmTests.ssh
+    nix build --no-link -L .#vmTests.all
 
 test:
     sudo nixos-rebuild test --flake .

@@ -120,6 +120,23 @@ let
       ];
     };
 
+    # The block list and the dashboard's password file are both included
+    testSmartdnsAdblock = {
+      expr =
+        let
+          files = (bareWith [{
+            my.servers.smartdns-adblock.enable = true;
+            my.servers.smartdns-ui.enable = true;
+          }]).services.smartdns.settings.conf-file;
+        in
+        [
+          (lib.length files)
+          (lib.any (lib.hasSuffix "-smartdns-adblock.conf") files)
+          (lib.elem "/run/secrets/rendered/smartdns-ui.conf" files)
+        ];
+      expected = [ 2 true true ];
+    };
+
     testGuiGroup = {
       expr = with (bareWith [{ my.gui.enable = true; }]).my.gui; [ flatpak fonts sshAgent torrents ];
       expected = [ true true true true ];
@@ -355,10 +372,15 @@ in
         wsl-system = pkgs.writeText "wsl-system-evaluates"
           (builtins.unsafeDiscardStringContext platformSystems.wsl.config.system.build.toplevel.drvPath);
       };
+      vmArgs = { inherit pkgs me flakeArgs platformModules; };
+      vmTests = {
+        ssh-firewall = import ./vm-ssh-firewall.nix vmArgs;
+        smartdns-adblock = import ./vm-smartdns-adblock.nix vmArgs;
+      };
     in
     {
-      # Slow (builds VMs), so not under checks; run with `just vmtest`
-      legacyPackages.vmTests.ssh = import ./vm-ssh.nix { inherit pkgs me flakeArgs platformModules; };
+      # Slow (builds VMs), so not under checks; `just vmtest` builds `all`
+      legacyPackages.vmTests = vmTests // { all = pkgs.linkFarm "vm-tests" vmTests; };
       # Activation packages of the Darwin and WSL homes; CI builds the WSL one
       legacyPackages.platformHomes = lib.mapAttrs (_: home: home.activationPackage) platformHomes;
       # The nix-darwin and NixOS-WSL systems; CI builds the nix-darwin one on a macOS runner

@@ -10,6 +10,7 @@
     ./postgresql.nix
     ./redis.nix
     ./salmonquail.nix
+    ./smartdns-adblock.nix
     ./smartdns-ui.nix
     ./syncthing.nix
     ./tailscale.nix
