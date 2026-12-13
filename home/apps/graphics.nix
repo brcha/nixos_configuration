@@ -11,6 +11,9 @@
         # Vector editor
         inkscape
 
+        # 2D CAD for DXF and DWG drawings; the package is Linux only
+        cadcraft
+
         # Desktop publishing. nixpkgs marks Scribus broken on Darwin, so the Mac skips it
         # for now; it returns there once nixpkgs fixes it (check on the Mac when updating)
         scribus

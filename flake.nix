@@ -189,6 +189,9 @@
         dnswalk = final.callPackage ./packages/dnswalk.nix { };
         smartdns-ui = final.callPackage ./packages/smartdns-ui.nix { };
         smartdns-webui = final.callPackage ./packages/smartdns-webui.nix { };
+        # nixpkgs has CADCraft 0.6.2 and upstream is far ahead. Drop this and packages/cadcraft.nix
+        # once nixpkgs carries the version packaged there or a newer one.
+        cadcraft = final.callPackage ./packages/cadcraft.nix { };
         clockify-cli = inputs.clockify-cli.packages.${prev.stdenv.hostPlatform.system}.clockify-cli;
         proton-drive-linux = inputs.proton-drive-linux.packages.${prev.stdenv.hostPlatform.system}.default
           or (throw "proton-drive-linux is not available on ${prev.stdenv.hostPlatform.system}");

@@ -21,6 +21,7 @@ pkgset=nixosConfigurations.wuwei.pkgs
 # A package name followed by its nix-update arguments
 entries=(
   "proton-cal"
+  "cadcraft --use-github-releases"
   "dnswalk --version=branch"
   "smartdns-webui --version=branch"
 )
