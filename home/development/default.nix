@@ -13,6 +13,7 @@
     ./python.nix
     ./rust.nix
     ./tools.nix
+    ./trackers.nix
     ./vcs.nix
     ./web.nix
   ];

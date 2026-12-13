@@ -269,6 +269,19 @@ let
       expected = [ null [ "/etc/ssh/ssh_host_ed25519_key" ] true true ];
     };
 
+    # The tracker credentials and their variables exist only behind their switch
+    testTrackers =
+      let
+        present = config:
+          let home = config.home-manager.users.${me}; in
+          map (name: home.home.sessionVariables ? ${name}) [ "JIRA_SITE" "JIRA_EMAIL" "JIRA_API_TOKEN" "YOUTRACK_URL" "YOUTRACK_TOKEN" ]
+          ++ map (name: home.sops.secrets ? ${name}) [ "jira-site" "jira-email" "jira-api-token" "youtrack-url" "youtrack-token" ];
+      in
+      {
+        expr = [ (present (withHomeWith [{ my.dev.trackers = true; }])) (present withHome.config) ];
+        expected = [ (lib.replicate 10 true) (lib.replicate 10 false) ];
+      };
+
     # The cloud storage switch enables the Proton Drive unit and trusts its cache
     testProtonDrive =
       let
