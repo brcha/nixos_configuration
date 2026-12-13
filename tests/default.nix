@@ -407,6 +407,7 @@ in
         cp ${../scripts/update-packages} tree/scripts/update-packages
         printf 'version = "1";\n# fixture\n' > tree/packages/proton-cal.nix
         cp tree/packages/proton-cal.nix tree/packages/dnswalk.nix
+        cp tree/packages/proton-cal.nix tree/packages/cadcraft.nix
         cp tree/packages/proton-cal.nix tree/packages/smartdns-webui.nix
         cp tree/packages/dnswalk.nix dnswalk.orig
         cat > bin/nix <<'EOF'
