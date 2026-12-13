@@ -54,6 +54,7 @@ in
       "python"
       "rust"
       "tools"
+      "trackers"
       "vcs"
       "web"
     ];
