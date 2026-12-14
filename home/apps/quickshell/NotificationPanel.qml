@@ -65,7 +65,7 @@ BarPopup {
             QuickButton {
                 text: "󰹑"
                 tip: "Screenshot (Flameshot)"
-                onClicked: root.runAfterClosing(["flameshot-hyprland", "gui"])
+                onClicked: root.runAfterClosing(["flameshot", "gui"])
             }
         }
 

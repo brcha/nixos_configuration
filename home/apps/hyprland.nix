@@ -16,17 +16,6 @@ let
     "app-io.narl.proton\\x2ddrive\\x2dlinux\\x2dtray@autostart.service"
   ];
 
-  # Flameshot has to use grim outside Plasma, but the setting lives in the
-  # flameshot.ini that Plasma shares. A system-scope file found through
-  # XDG_CONFIG_DIRS supplies it for Hyprland only.
-  flameshot-hyprland = pkgs.writeShellScriptBin "flameshot-hyprland" ''
-    export XDG_CONFIG_DIRS=${pkgs.writeTextDir "flameshot/flameshot.ini" ''
-      [General]
-      useGrimAdapter=true
-    ''}:''${XDG_CONFIG_DIRS:-/etc/xdg}
-    exec flameshot "$@"
-  '';
-
   # Tray apps started before the bar's tray (the host) exists get no icon. kded6's
   # watcher comes up before the bar, so wait for the host, not only the watcher.
   wait-for-tray = pkgs.writeShellScript "wait-for-tray" ''
@@ -286,7 +275,7 @@ in
             hl.exec_cmd("uwsm app -- ${pkgs.kdePackages.kwallet-pam}/libexec/pam_kwallet_init")
             -- Tray apps (Plasma starts them through autostart or has a plasmoid)
             hl.exec_cmd("uwsm app -- ${wait-for-tray} kdeconnect-indicator")
-            hl.exec_cmd("uwsm app -- ${wait-for-tray} flameshot-hyprland")
+            hl.exec_cmd("uwsm app -- ${wait-for-tray} flameshot")
             hl.exec_cmd("uwsm app -- ${wait-for-tray} syncthingtray")
             hl.exec_cmd("uwsm app -- ${wait-for-tray} ${clockify-hidden}")
             hl.exec_cmd("uwsm app -- ${wait-for-tray} Telegram -autostart")
@@ -434,8 +423,6 @@ in
     };
 
     home.packages = with pkgs; [
-      flameshot-hyprland
-      grim
       playerctl
       power-menu
     ];
