@@ -381,7 +381,7 @@ in
 
 
           -- Screenshots
-          hl.bind("Print", hl.dsp.exec_cmd("flameshot-hyprland gui"))
+          hl.bind("Print", hl.dsp.exec_cmd("flameshot gui"))
 
           -- Window switcher (Quickshell global shortcuts): releasing Alt switches,
           -- Alt+Escape cancels. The release bind is transparent, or the Alt+Tab bind
