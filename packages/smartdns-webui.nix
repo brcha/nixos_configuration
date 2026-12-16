@@ -3,13 +3,13 @@
 buildNpmPackage {
   pname = "smartdns-webui";
   # Upstream's own packages build the main branch; its only tag is older than the plugin
-  version = "1.0.0-unstable-2026-11-21";
+  version = "1.0.0-unstable-2026-12-13";
 
   src = fetchFromGitHub {
     owner = "pymumu";
     repo = "smartdns-webui";
-    rev = "6a64c5bbfe89f7d05eec1a5d0b1c7d41972eb86c";
-    hash = "sha256-1an7EEGgZricL147ZewFMX1dS3sgAdFHLmUIw7CdGo4=";
+    rev = "aff26435ba4532a59e3daf0702c8b470330f4e2f";
+    hash = "sha256-Rah922JeTDrc94joVuoVHBiwuD/qJB+1pnE8q6Tb+7s=";
   };
 
   npmDepsHash = "sha256-0EvVluQSvw8s9/YOrFhAKB5bWTgxM+Q7KRw325Q8ixQ=";
