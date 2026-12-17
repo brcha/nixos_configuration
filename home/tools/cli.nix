@@ -10,6 +10,7 @@
     yq-go
 
     # System monitoring
+    btop
     htop
 
     # Shell helpers
