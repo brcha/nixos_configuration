@@ -22,6 +22,7 @@
     tree
 
     # Data processing
+    bc
     csvtool
 
     # HTTP client
