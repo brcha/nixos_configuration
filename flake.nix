@@ -156,10 +156,25 @@
         jackett = prev.jackett.overrideAttrs (_oldAttrs: {
           doCheck = false;
         });
+        # nixpkgs pins a wrong hash for the patch it applies to qtutilities 6.24.0. The override sits
+        # in qt6Packages because kdePackages takes qtutilities and the packages built on it from
+        # there. Drop this once the locked nixpkgs contains nixpkgs commit 9b42fd72d
+        # ("kdePackages.qtutilities: fix patch hash"); from then on it changes nothing.
+        qt6Packages = prev.qt6Packages.overrideScope (_: qtPrev: {
+          qtutilities = qtPrev.qtutilities.overrideAttrs (old: final.lib.optionalAttrs (old ? patches) {
+            patches = map
+              (patch:
+                if (patch.outputHash or null) == "sha256-w4fD73eiDZMy2iZtDykAAdI0GT4/9PptCxbiQPX5ZP4="
+                then patch.overrideAttrs { outputHash = "sha256-Sk1ecwlQ69jtEO1rU3oUD9qK2YQ/rPCKzpUg7iROrsk="; }
+                else patch)
+              old.patches;
+          });
+        });
         # Qt 6.12.1 strips the password from URLs in network error messages, which the connector test
-        # of syncthingtray 2.1.7 still expects. Drop this once nixpkgs ships syncthingtray 2.1.10 or
-        # carries this patch; the patch then no longer applies.
-        syncthingtray = prev.syncthingtray.overrideAttrs (old: {
+        # of syncthingtray 2.1.7 still expects. syncthingtray 2.1.10 contains the fix, so the patch
+        # is applied to older versions only. Drop this once the locked nixpkgs ships 2.1.10 or later;
+        # from then on it changes nothing.
+        syncthingtray = prev.syncthingtray.overrideAttrs (old: final.lib.optionalAttrs (final.lib.versionOlder old.version "2.1.10") {
           patches = (old.patches or [ ]) ++ [
             (final.fetchpatch {
               url = "https://github.com/Martchus/syncthingtray/commit/2f650614eb200c196fda939785416ed6c38301a0.patch";
