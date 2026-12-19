@@ -18,7 +18,7 @@
 # Adapted from the nixpkgs recipe, which is at 0.6.2
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "cadcraft";
-  version = "0.21.0";
+  version = "0.22.1";
 
   __structuredAttrs = true;
   strictDeps = true;
@@ -27,10 +27,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "storytold";
     repo = "cadcraft";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-oFhz8D+FfKvoA81yuICfjnWFrDSBV5M+a66Yd46nKZ0=";
+    hash = "sha256-as+iHeRFatRhauENua1B1KdbAM5zuHl7VZCTyVTuvTc=";
   };
 
-  cargoHash = "sha256-6DbzfpydH+dEGHaVZqQECLyzS+8D6Ek3mSFbXnJxDAc=";
+  cargoHash = "sha256-xhPRfnTotIh/qBxocF7esI5D7Rcv+9EhzJnYS7Iyyeo=";
 
   # Nix updates the package, so the check at startup is off by default. Help > Check for
   # Updates still works, and the preferences can turn the startup check back on.
