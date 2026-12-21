@@ -33,4 +33,5 @@
 - Qt reports wuwei's mouse wheel as a touchpad: use a `WheelHandler` with `acceptedDevices: PointerDevice.AllDevices`; a `Slider`'s `wheelEnabled` never sees it.
 - A `global` sent with `hyprctl` never arrives as `released`: test release binds from the keyboard.
 - Qt's JavaScript engine has no `Array.prototype.flatMap`.
+- Draw status marks as Nerd Font glyphs, not theme icons: for a name the icon theme lacks it can answer with its own generic icon (`kiconfinder6 <name>` shows which), so two states look the same.
 - Never name a QML file after a Qt Quick Controls type (`Popup`, `Calendar`): it shadows the import.

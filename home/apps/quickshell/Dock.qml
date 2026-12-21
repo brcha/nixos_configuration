@@ -311,10 +311,13 @@ Scope {
         border.color: Theme.accent
         border.width: 1
 
-        IconImage {
+        // Glyphs, because the icon theme has no speaker icons
+        Text {
             anchors.centerIn: parent
-            implicitSize: Math.round(parent.width * 0.7)
-            source: Quickshell.iconPath(badge.muted ? "audio-volume-muted" : "audio-volume-high")
+            text: badge.muted ? "\u{F075F}" : "\u{F057E}"
+            color: badge.muted ? Theme.accent : Theme.text
+            font.family: Theme.font
+            font.pixelSize: Math.round(parent.width * 0.7)
         }
 
         // Exclusive, so the press does not reach the icon's tap and drag
