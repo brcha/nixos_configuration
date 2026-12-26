@@ -25,7 +25,8 @@
       unstable.bash-language-server
       unstable.docker-compose-language-service
       unstable.dockerfile-language-server
-      unstable.glsl_analyzer
+      # Not from unstable: its build needs zig 0.14, which clang 23 does not compile on macOS
+      glsl_analyzer
       unstable.lemminx
       unstable.lua-language-server
       unstable.nil
