@@ -32,7 +32,7 @@ Scope {
         height: drawer.reveal > 0 ? drawer.panel.height : 0
     }
 
-    // The cards (BarPopup); one open on a bar's screen keeps that bar shown
+    // The cards (BarPopup)
     property var popups: []
 
     // .bar of the model the weather unit writes: { text, tooltip }
@@ -367,7 +367,7 @@ Scope {
 
             required property var modelData
             readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
-            // Tray menus open from this bar; while one is, the bar and the tray stay
+            // Tray menus open from this bar; while one is, the tray drawer stays
             property int openMenus: 0
             // The focused window, if it is on this screen. From the Wayland toplevel
             // list: Hyprland's activeToplevel stays unset until the focus first changes.
@@ -439,8 +439,9 @@ Scope {
             anchors.right: true
             // Grown once when a card opens, rather than on every animation frame
             implicitHeight: Theme.barHeight + Theme.barFillet + Math.max(hostedCard ? cardHeight + Theme.barFillet : 0, drawerShown ? Theme.barHeight + Theme.barFillet : 0, popupReveal > 0 ? popupHeight + Theme.barFillet : 0)
-            exclusionMode: ExclusionMode.Ignore
-            exclusiveZone: 0
+            exclusionMode: ExclusionMode.Normal
+            // Set rather than derived: the window is taller than the bar while a card is open
+            exclusiveZone: Theme.barHeight
             color: "transparent"
 
             WlrLayershell.namespace: "quickshell-bar"
@@ -454,15 +455,9 @@ Scope {
                 onCleared: bar.hostedCard?.close()
             }
 
-            // Hidden sections move up out of the window
-            readonly property real slide: -(1 - autoHide.progress) * height
+            // Only the sections take input; the rest passes clicks to the windows
+            mask: sectionsMask
 
-            // Only the sections take input; the rest passes clicks to the windows.
-            // Hidden, only a 2 px strip at the top edge does, to bring the bar back.
-            mask: autoHide.shown ? sectionsMask : edgeMask
-
-            // The sections' shown places: a Region tracking the item would follow
-            // it up while it slides away, and not back down
             Region {
                 id: sectionsMask
 
@@ -499,31 +494,6 @@ Scope {
                 }
             }
 
-            Region {
-                id: edgeMask
-
-                width: bar.width
-                height: 2
-            }
-
-            // On the sections, or on the edge strip while hidden.
-            // shortcut: the bar's input region changing under a pointer resting
-            // exactly on the top edge (seen when drawers still widened the section;
-            // not checked since they open as cards) can end this hover without the
-            // pointer leaving; the next pointer motion brings it back within the
-            // 300 ms hide delay. Revisit if it shows up in use.
-            HoverHandler {
-                id: barHover
-            }
-
-            EdgeAutoHide {
-                id: autoHide
-
-                empty: (bar.monitor?.activeWorkspace?.toplevels.values.length ?? 0) === 0
-                hovered: barHover.hovered
-                keep: bar.openMenus > 0 || bar.popupsHere || root.popups.some(card => card.open && card.screen === bar.screen)
-            }
-
             BarTooltip {
                 id: tooltip
 
@@ -535,7 +505,7 @@ Scope {
                 id: cardFrame
 
                 visible: bar.hostedCard !== null
-                y: Theme.barHeight - Theme.barRadius + bar.slide
+                y: Theme.barHeight - Theme.barRadius
                 width: bar.width
                 place: bar.cardPlace
                 cardWidth: bar.cardWidth
@@ -551,7 +521,7 @@ Scope {
                     required property int index
 
                     visible: modelData.reveal > 0
-                    y: Theme.barHeight - Theme.barRadius + bar.slide
+                    y: Theme.barHeight - Theme.barRadius
                     width: bar.width
                     place: bar.drawerPlaces[index]
                     cardWidth: modelData.panel.width
@@ -564,7 +534,7 @@ Scope {
             // Popups, timed by Notifications.qml
             CardFrame {
                 visible: bar.popupReveal > 0
-                y: Theme.barHeight - Theme.barRadius + bar.slide
+                y: Theme.barHeight - Theme.barRadius
                 width: bar.width
                 place: bar.popupPlace
                 cardWidth: 380
@@ -598,7 +568,6 @@ Scope {
             BarSection {
                 id: left
 
-                y: bar.slide
                 atLeft: true
 
                 Repeater {
@@ -665,7 +634,6 @@ Scope {
                 id: centre
 
                 x: (bar.width - width) / 2
-                y: bar.slide
 
                 BarButton {
                     id: calendarButton
@@ -696,7 +664,6 @@ Scope {
 
                 atRight: true
                 x: bar.width - width
-                y: bar.slide
 
                 // Shown while any system or user unit has failed; a click lists them in Ghostty
                 BarButton {
@@ -910,7 +877,7 @@ Scope {
                             }
 
                             // An item that goes away with its menu open must not
-                            // keep the bar shown for good
+                            // keep the tray drawer open for good
                             Component.onDestruction: if (menu.visible)
                                 bar.openMenus -= 1
                         }
