@@ -10,7 +10,8 @@ import Quickshell.Services.SystemTray
 import Quickshell.Wayland
 import Quickshell.Widgets
 
-// The top bar, one window per screen: three sections attached to the top edge.
+// The top bar, one window per screen: a strip along the top edge with three
+// groups of modules.
 // The cards belong to shell.qml; the bar asks for them through its signals and
 // takes in the one shown on its screen, under the module that asked for it.
 Scope {
@@ -403,10 +404,10 @@ Scope {
             }
 
             // A card of width w centred under a bar module, kept on the screen, and
-            // snapped to an end of the module's section when it comes within a corner
-            // of it; b0 and b1 are the ends of that section's body
+            // snapped to a screen edge when it comes within a corner of it; b0 and b1
+            // are the ends of the strip
             function placeUnder(module, w): var {
-                // Offsets summed up to the section rather than mapToItem, which does
+                // Offsets summed up to the group rather than mapToItem, which does
                 // not notify: the card follows the module when the modules before it
                 // change
                 let item = module, middle = (module?.width ?? 0) / 2;
@@ -414,20 +415,20 @@ Scope {
                     middle += item.x;
                     item = item.parent;
                 }
-                const section = item ?? centre;
+                const group = item ?? centre;
                 if (!item)
-                    middle = section.bodyX + section.bodyWidth / 2;
+                    middle = group.width / 2;
                 const r = Theme.barRadius;
-                const b0 = section.x + section.bodyX, b1 = b0 + section.bodyWidth;
-                let x = Math.max(0, Math.min(width - w, section.x + middle - w / 2));
-                // shortcut: a card that ends within r of both section ends snaps to the
+                const b0 = 0, b1 = width;
+                let x = Math.max(0, Math.min(width - w, group.x + middle - w / 2));
+                // shortcut: a card that ends within r of both screen edges snaps to the
                 // left one only, and the right corner shows a small step; fix it if a
                 // card that size appears
                 if (Math.abs(x - b0) < r)
                     x = b0;
                 else if (Math.abs(x + w - b1) < r)
                     x = b1 - w;
-                return { x, b0, b1, atLeft: section.atLeft, atRight: section.atRight };
+                return { x, b0, b1, atLeft: true, atRight: true };
             }
 
             onShownCardChanged: if (shownCard)
@@ -455,26 +456,16 @@ Scope {
                 onCleared: bar.hostedCard?.close()
             }
 
-            // Only the sections take input; the rest passes clicks to the windows
-            mask: sectionsMask
+            // The bar and its cards take input; the rest of the window passes clicks
+            // to the windows
+            mask: barMask
 
             Region {
-                id: sectionsMask
+                id: barMask
 
                 Region {
-                    x: left.x
-                    width: left.width
-                    height: left.height
-                }
-                Region {
-                    x: centre.x
-                    width: centre.width
-                    height: centre.height
-                }
-                Region {
-                    x: right.x
-                    width: right.width
-                    height: right.height
+                    width: bar.width
+                    height: Theme.barHeight
                 }
                 Region {
                     x: bar.cardPlace.x
@@ -500,7 +491,7 @@ Scope {
                 anchor.window: bar
             }
 
-            // Under the sections, which it slides out from
+            // Under the strip, which it slides out from
             CardFrame {
                 id: cardFrame
 
@@ -565,10 +556,19 @@ Scope {
                 }
             }
 
+            // Only the background: the module groups sit in rows over it
             BarSection {
+                atLeft: true
+                atRight: true
+                width: bar.width
+            }
+
+            RowLayout {
                 id: left
 
-                atLeft: true
+                x: Theme.barPadding
+                height: Theme.barHeight
+                spacing: 0
 
                 Repeater {
                     model: Hyprland.workspaces.values.filter(w => w.id > 0 && w.monitor === bar.monitor).sort((a, b) => a.id - b.id)
@@ -630,10 +630,12 @@ Scope {
                 }
             }
 
-            BarSection {
+            RowLayout {
                 id: centre
 
                 x: (bar.width - width) / 2
+                height: Theme.barHeight
+                spacing: 0
 
                 BarButton {
                     id: calendarButton
@@ -659,11 +661,12 @@ Scope {
                 }
             }
 
-            BarSection {
+            RowLayout {
                 id: right
 
-                atRight: true
-                x: bar.width - width
+                x: bar.width - width - Theme.barPadding
+                height: Theme.barHeight
+                spacing: 0
 
                 // Shown while any system or user unit has failed; a click lists them in Ghostty
                 BarButton {

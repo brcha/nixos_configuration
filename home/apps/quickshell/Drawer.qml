@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 
-// A hover drawer of the bar: the leader icon stays in its section, and hovering
-// it for 200 ms opens a card under it with the other modules, growing out of
-// the section. The bar moves panel into that card and draws it from reveal.
+// A hover drawer of the bar: the leader icon stays in the bar, and hovering it
+// for 200 ms opens a card under it with the other modules, growing out of the
+// bar. The bar moves panel into that card and draws it from reveal.
 // Leaving the leader and the card closes it after a moment, unless a click on
 // the leader pinned it; another click unpins it.
 Item {

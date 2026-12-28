@@ -6,7 +6,7 @@ import Quickshell.Hyprland
 // the module shows it (a peek); a click on the module holds it, and a held card
 // closes on a click outside, on Esc, or on the next click on the module. The bar
 // of the card's screen takes the card in while it shows: it draws the outline
-// joined to the section above and slides the card in and out with reveal.
+// joined to the bar above and slides the card in and out with reveal.
 Item {
     id: root
 
