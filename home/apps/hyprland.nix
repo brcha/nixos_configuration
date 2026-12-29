@@ -336,9 +336,10 @@ in
       settings = {
         tray.enabled = false;
         # Same theme whatever the system appearance
+        # Written by the wallpaper script, a copy of sweet-mars until then (hyprland-shell.nix)
         theme = {
-          dark.name = "sweet-mars";
-          light.name = "sweet-mars";
+          dark.name = "wallpaper";
+          light.name = "wallpaper";
         };
         # Vicinae detects UWSM itself; set it so launching does not depend on that
         providers.applications.preferences.launchPrefix = "uwsm app --";
@@ -383,7 +384,7 @@ in
         { label = "reboot"; action = "systemctl reboot"; text = "Reboot"; }
         { label = "shutdown"; action = "systemctl poweroff"; text = "Shut down"; }
       ];
-      # Colours of the Plasma scheme in use (Sweet-Mars)
+      # The colour names are defined in hyprland-shell.nix
       style = ''
         * {
           background-image: none;
@@ -391,15 +392,15 @@ in
         }
 
         window {
-          background-color: rgba(22, 26, 28, 0.85);
+          background-color: alpha(@palette_background_dark, 0.85);
         }
 
         button {
           font-family: "M+2 Nerd Font", sans-serif;
           font-size: 18px;
-          color: #d3dae3;
-          background-color: #1c2124;
-          border: 1px solid #353945;
+          color: @palette_text;
+          background-color: @palette_background;
+          border: 1px solid @palette_raised;
           border-radius: 8px;
           background-repeat: no-repeat;
           background-position: center;
@@ -408,9 +409,9 @@ in
 
         button:focus,
         button:hover {
-          color: #f67e7d;
-          background-color: #353945;
-          border-color: #f67e7d;
+          color: @palette_accent;
+          background-color: @palette_raised;
+          border-color: @palette_accent;
           outline-style: none;
         }
 

@@ -1,0 +1,6 @@
+@define-color palette_background {{colors.surface_container.default.hex}};
+@define-color palette_background_dark {{colors.surface.default.hex}};
+@define-color palette_raised {{colors.surface_container_highest.default.hex}};
+@define-color palette_text {{colors.on_surface.default.hex}};
+@define-color palette_dim {{colors.outline.default.hex}};
+@define-color palette_accent {{colors.primary.default.hex}};
