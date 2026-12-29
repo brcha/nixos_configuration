@@ -70,6 +70,12 @@ let
       input_path = "${./matugen/hyprlock.conf}";
       output_path = "${colorsDir}/hyprlock.conf";
     };
+    templates.hyprtoolkit = {
+      input_path = "${./matugen/hyprtoolkit.conf}";
+      output_path = "${colorsDir}/hyprtoolkit.conf";
+      # The polkit agent reads its colours only at start
+      post_hook = "${pkgs.systemd}/bin/systemctl --user try-restart hyprpolkitagent.service";
+    };
     templates.ghostty = {
       input_path = "${./matugen/ghostty}";
       output_path = "${colorsDir}/ghostty";
@@ -320,6 +326,10 @@ in
     };
 
     services.hyprpolkitagent.enable = true;
+
+    # The password prompt and the share picker (hyprtoolkit) keep their own
+    # colours until the wallpaper's palette exists
+    xdg.configFile."hypr/hyprtoolkit.conf".text = "source = ${colorsDir}/hyprtoolkit.conf\n";
 
     # The theme named in the settings must exist before the first palette; it
     # starts as a copy of Sweet-Mars
