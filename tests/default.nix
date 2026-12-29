@@ -416,6 +416,15 @@ in
         touch $out
       '';
 
+      # The shell's palette template still renders with the packaged matugen
+      checks.palette = pkgs.runCommand "palette" { nativeBuildInputs = [ pkgs.matugen pkgs.jq ]; } ''
+        printf '%s\n' '[config]' '[templates.quickshell]' \
+          'input_path = "${../home/apps/matugen/quickshell.json}"' 'output_path = "palette.json"' > config.toml
+        matugen color hex '#82b42b' -c config.toml -m dark -t scheme-tonal-spot
+        jq -e 'length == 8 and all(.[]; test("^#[0-9a-f]{6}$"))' palette.json
+        touch $out
+      '';
+
       # The keyboard colour script against a fake sysfs: overrides, no keyboard, bad input
       checks.blackwidow-colours = pkgs.runCommand "blackwidow-colours"
         { nativeBuildInputs = [ (pkgs.callPackage ../home/tools/blackwidow-colours.nix { }) pkgs.xxd ]; } ''

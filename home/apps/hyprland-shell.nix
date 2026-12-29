@@ -39,6 +39,19 @@ let
   # The lock screen's fixed path to the wallpaper; no .jpg, so the script's *.jpg handling skips it
   lockWallpaper = "${config.xdg.cacheHome}/bing-wallpaper/current";
 
+  # Files generated from the wallpaper, one per program
+  colorsDir = "${config.xdg.cacheHome}/wallpaper-colors";
+  matugenConfig = (pkgs.formats.toml { }).generate "matugen.toml" {
+    # Without it matugen asks on a terminal and fails without one
+    config.source_color_index = 0;
+    templates.quickshell = {
+      input_path = "${./matugen/quickshell.json}";
+      # Renamed into place, because the shell can keep a half-written file
+      output_path = "${colorsDir}/quickshell.json.new";
+      post_hook = "mv ${colorsDir}/quickshell.json.new ${colorsDir}/quickshell.json";
+    };
+  };
+
   # Bing picture of the day, like Plasma's: the image is saved under its date, so
   # hyprpaper never sees new content behind a path it has already loaded. Without
   # a network the newest saved image is used. hyprpaper accepts an empty monitor
@@ -58,7 +71,14 @@ let
       rm -f "$file.part"
     fi
     file=$(ls -1 "$dir"/*.jpg 2>/dev/null | tail -n 1)
-    ln -sfn "''${file:-${fallbackWallpaper}}" "${lockWallpaper}"
+    image="''${file:-${fallbackWallpaper}}"
+    ln -sfn "$image" "${lockWallpaper}"
+    # Colours of the image; generated again only for another image or changed templates
+    stamp="$image ${matugenConfig}"
+    if [ "$(cat "${colorsDir}/source" 2>/dev/null)" != "$stamp" ] &&
+      ${pkgs.matugen}/bin/matugen image -c ${matugenConfig} -m dark -t scheme-tonal-spot "$image"; then
+      printf '%s\n' "$stamp" > "${colorsDir}/source"
+    fi
     [ -n "$file" ] || exit 0
     # hyprpaper may still be starting at login
     for _ in $(seq 10); do
@@ -153,8 +173,12 @@ in
       # Quickshell would otherwise take the name, and the tray registrations
       # would go with every Quickshell restart, and with the bar when the
       # monitor output disappears (Qt apps then drop their tray icon for good).
-      # Starts even if it fails.
-      Service.ExecStartPre = "-${kded-watcher}";
+      # Starts even if it fails. The shell notices the first palette only if
+      # its directory exists when it starts.
+      Service.ExecStartPre = [
+        "-${kded-watcher}"
+        "${pkgs.coreutils}/bin/mkdir -p ${colorsDir}"
+      ];
       # The scripts the bar runs are not on PATH
       Service.Environment = [
         "UNIT_TOGGLE=${unit-toggle}"
