@@ -39,8 +39,19 @@ let
   # The lock screen's fixed path to the wallpaper; no .jpg, so the script's *.jpg handling skips it
   lockWallpaper = "${config.xdg.cacheHome}/bing-wallpaper/current";
 
-  # Files generated from the wallpaper, one per program
+  # Files generated from the wallpaper; Vicinae's theme goes to its own themes directory
   colorsDir = "${config.xdg.cacheHome}/wallpaper-colors";
+  vicinaeTheme = "${config.xdg.dataHome}/vicinae/themes/wallpaper.toml";
+  # GTK colour names of SwayOSD and wlogout: Sweet-Mars until the wallpaper's palette exists
+  gtkColors = ''
+    @define-color palette_background #1c2124;
+    @define-color palette_background_dark #161a1c;
+    @define-color palette_raised #353945;
+    @define-color palette_text #d3dae3;
+    @define-color palette_dim #7c818c;
+    @define-color palette_accent #f67e7d;
+    @import url("${colorsDir}/gtk-colors.css");
+  '';
   matugenConfig = (pkgs.formats.toml { }).generate "matugen.toml" {
     # Without it matugen asks on a terminal and fails without one
     config.source_color_index = 0;
@@ -49,6 +60,37 @@ let
       # Renamed into place, because the shell can keep a half-written file
       output_path = "${colorsDir}/quickshell.json.new";
       post_hook = "mv ${colorsDir}/quickshell.json.new ${colorsDir}/quickshell.json";
+    };
+    templates.hyprland = {
+      input_path = "${./matugen/hyprland.lua}";
+      output_path = "${colorsDir}/hyprland.lua";
+      post_hook = "hyprctl reload";
+    };
+    templates.hyprlock = {
+      input_path = "${./matugen/hyprlock.conf}";
+      output_path = "${colorsDir}/hyprlock.conf";
+    };
+    templates.ghostty = {
+      input_path = "${./matugen/ghostty}";
+      output_path = "${colorsDir}/ghostty";
+      # The Nix wrapper's binary is the process name, cut to 15 characters
+      post_hook = "${pkgs.procps}/bin/pkill -USR2 -x '\\.ghostty-wrappe|ghostty' || true";
+    };
+    templates.fuzzel = {
+      input_path = "${./matugen/fuzzel.ini}";
+      output_path = "${colorsDir}/fuzzel.ini";
+    };
+    templates.gtk = {
+      input_path = "${./matugen/gtk-colors.css}";
+      output_path = "${colorsDir}/gtk-colors.css";
+      # SwayOSD reads its style only at start
+      post_hook = "${pkgs.systemd}/bin/systemctl --user try-restart swayosd.service";
+    };
+    templates.vicinae = {
+      input_path = "${./matugen/vicinae.toml}";
+      # Vicinae notices a renamed file, not a rewritten one
+      output_path = "${vicinaeTheme}.new";
+      post_hook = "mv ${vicinaeTheme}.new ${vicinaeTheme}";
     };
   };
 
@@ -187,7 +229,9 @@ in
       ];
     };
 
-    # Colours of the Plasma scheme in use (Sweet-Mars); fuzzel defaults to a light theme
+    # Colours of the Plasma scheme in use (Sweet-Mars), used until the wallpaper's
+    # palette exists; fuzzel defaults to a light theme
+    programs.fuzzel.settings.main.include = "${colorsDir}/fuzzel.ini";
     programs.fuzzel.settings.colors = {
       background = "1c2124f2";
       text = "d3dae3ff";
@@ -201,11 +245,22 @@ in
     programs.hyprlock = {
       enable = true;
       settings = {
-        background = [{ path = lockWallpaper; color = "rgba(25, 20, 20, 1.0)"; }];
+        # hyprlock's own colours until the wallpaper's palette exists
+        "$lockBackground" = "rgba(25, 20, 20, 1.0)";
+        "$fieldInner" = "rgb(dddddd)";
+        "$fieldOuter" = "rgb(111111)";
+        "$fieldFont" = "rgb(000000)";
+        "$fieldCheck" = "rgb(22cc88)";
+        "$fieldFail" = "rgb(cc2222)";
+        "$labelColor" = "rgb(ffffff)";
+        source = "${colorsDir}/hyprlock.conf";
+
+        background = [{ path = lockWallpaper; color = "$lockBackground"; }];
 
         label = [
           {
             text = "$TIME";
+            color = "$labelColor";
             font_size = 64;
             position = "0, 80";
             halign = "center";
@@ -214,6 +269,7 @@ in
           {
             # The click needs the pointer shown, so general.hide_cursor stays off
             text = "$LAYOUT[us,rs]";
+            color = "$labelColor";
             font_size = 20;
             position = "0, -140";
             halign = "center";
@@ -227,9 +283,17 @@ in
           position = "0, -80";
           halign = "center";
           valign = "center";
+          inner_color = "$fieldInner";
+          outer_color = "$fieldOuter";
+          font_color = "$fieldFont";
+          check_color = "$fieldCheck";
+          fail_color = "$fieldFail";
         }];
       };
     };
+
+    # "?" allows the file to be missing
+    programs.ghostty.settings.config-file = "?${colorsDir}/ghostty";
 
     services.hypridle = {
       enable = true;
@@ -257,27 +321,34 @@ in
 
     services.hyprpolkitagent.enable = true;
 
+    # The theme named in the settings must exist before the first palette; it
+    # starts as a copy of Sweet-Mars
+    systemd.user.services.vicinae.Service.ExecStartPre = "${pkgs.coreutils}/bin/cp --update=none --no-preserve=mode ${config.xdg.dataFile."vicinae/themes/sweet-mars.toml".source} ${vicinaeTheme}";
+
+    programs.wlogout.style = lib.mkBefore gtkColors;
+
     # On-screen indicator for the media key and Num Lock binds. The Home
     # Manager unit already hangs off wayland.systemd.target. The style replaces
     # the packaged one: Sweet-Mars colours on its layout.
     services.swayosd = {
       enable = true;
       stylePath = pkgs.writeText "swayosd.css" ''
+        ${gtkColors}
         window#osd {
           border-radius: 999px;
-          border: 1px solid #353945;
-          background: alpha(#161a1c, 0.9);
+          border: 1px solid @palette_raised;
+          background: alpha(@palette_background_dark, 0.9);
         }
         window#osd #container {
           margin: 16px;
         }
         window#osd image,
         window#osd label {
-          color: #d3dae3;
+          color: @palette_text;
         }
         window#osd image:disabled,
         window#osd label:disabled {
-          color: #7c818c;
+          color: @palette_dim;
         }
         window#osd progressbar,
         window#osd segmentedprogress {
@@ -291,17 +362,17 @@ in
           min-height: inherit;
           border-radius: inherit;
           border: none;
-          background: #353945;
+          background: @palette_raised;
         }
         window#osd progress,
         window#osd segment.active {
           min-height: inherit;
           border-radius: inherit;
           border: none;
-          background: #f67e7d;
+          background: @palette_accent;
         }
         window#osd progressbar:disabled progress {
-          background: #7c818c;
+          background: @palette_dim;
         }
         window#osd segment {
           margin-left: 8px;
@@ -395,6 +466,9 @@ in
                   allow_session_lock_restore = true,
               },
           })
+
+          -- Borders and background in the wallpaper's colours, once generated
+          pcall(dofile, "${colorsDir}/hyprland.lua")
 
           local mainMod = "SUPER"
 
