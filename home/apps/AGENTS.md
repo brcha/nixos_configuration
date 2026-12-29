@@ -19,6 +19,7 @@
 - Start applications with `uwsm app -- ...`, so each runs in its own scope and survives a Quickshell restart.
 - Validate the Lua config with the built package's binary, `<programs.hyprland.package>/bin/Hyprland --verify-config --config <file>` (the one on `PATH` belongs to the running generation). `hyprctl eval '<lua>'` queries the running compositor.
 - Home Manager owns `~/.config/hypr/hyprland.lua`: if Hyprland wrote a default one there, remove it before activating, or Home Manager aborts with "would be clobbered".
+- A program follows the wallpaper through a template in `matugen/` and its entry in `matugenConfig.templates`; its own configuration keeps the colours shown without a palette and includes the generated file, which may be missing and is never a Home Manager link.
 
 ## Quickshell (`quickshell/`)
 
