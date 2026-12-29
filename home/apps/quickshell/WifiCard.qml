@@ -189,7 +189,7 @@ BarPopup {
             Layout.fillWidth: true
             text: root.failure
             wrapMode: Text.Wrap
-            color: Theme.accent
+            color: Theme.alert
             font.family: Theme.font
             font.pixelSize: 11
         }

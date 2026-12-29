@@ -581,7 +581,7 @@ Scope {
 
                         implicitWidth: workspaceLabel.implicitWidth + 16
                         implicitHeight: Theme.barHeight
-                        color: modelData.urgent ? Theme.accent : active ? Theme.raised : "transparent"
+                        color: modelData.urgent ? Theme.alert : active ? Theme.raised : "transparent"
 
                         Text {
                             id: workspaceLabel
@@ -672,7 +672,7 @@ Scope {
                 BarButton {
                     visible: root.failedUnits.length > 0
                     text: "✗ " + root.failedUnits.length
-                    textColor: Theme.accent
+                    textColor: Theme.alert
                     tooltip: root.failedUnits.join("\n")
                     tooltipWindow: tooltip
                     onClicked: pressed => {
@@ -685,7 +685,7 @@ Scope {
                 BarButton {
                     visible: root.recording.length + root.sharing.length > 0
                     text: [root.sharing.length > 0 ? "󰍹" : "", root.recording.length > 0 ? "󰍬" : ""].filter(s => s).join(" ")
-                    textColor: Theme.accent
+                    textColor: Theme.alert
                     tooltip: [...root.sharing.map(n => "Screen or camera: " + (n.properties["application.name"] || n.name)), ...root.recording.map(n => "Microphone: " + (n.properties["application.name"] || n.name))].join("\n")
                     tooltipWindow: tooltip
                 }
@@ -764,17 +764,17 @@ Scope {
                     }
                 }
 
-                // CPU and memory, in accent at 80 % load per CPU or memory in use
+                // CPU and memory, in the warning colour at 80 % load per CPU or memory in use
                 BarButton {
                     text: `󰘚 ${root.cpuUsage}%`
-                    textColor: root.loadPercent >= 80 ? Theme.accent : Theme.text
+                    textColor: root.loadPercent >= 80 ? Theme.alert : Theme.text
                     tooltip: `Load: ${root.load} (${root.loadPercent} % of ${root.cpus} CPUs)`
                     tooltipWindow: tooltip
                 }
 
                 BarButton {
                     text: `󰍛 ${root.memUsage}%`
-                    textColor: root.memUsage >= 80 ? Theme.accent : Theme.text
+                    textColor: root.memUsage >= 80 ? Theme.alert : Theme.text
                     tooltip: [
                         `Memory: ${root.memUsage} % in use`,
                         `${root.gigabytes(root.memTotal - root.memAvailable)} of ${root.gigabytes(root.memTotal)} GB used, ${root.gigabytes(root.memAvailable)} GB available`,

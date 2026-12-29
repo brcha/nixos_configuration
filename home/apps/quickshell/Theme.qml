@@ -12,6 +12,7 @@ Singleton {
     readonly property color dim: "#7c818c"
     readonly property color faint: "#4d525c"
     readonly property color accent: "#f67e7d"
+    readonly property color alert: "#f67e7d"
 
     readonly property string font: "M+2 Nerd Font"
     readonly property int padding: 16

@@ -51,7 +51,7 @@ Rectangle {
     radius: 10
     color: hover.hovered ? Theme.raised : Qt.rgba(Theme.raised.r, Theme.raised.g, Theme.raised.b, 0.5)
     border.width: notification.urgency === NotificationUrgency.Critical ? 1 : 0
-    border.color: Theme.accent
+    border.color: Theme.alert
 
     HoverHandler {
         id: hover

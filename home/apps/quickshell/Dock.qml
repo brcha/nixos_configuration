@@ -315,7 +315,7 @@ Scope {
         Text {
             anchors.centerIn: parent
             text: badge.muted ? "\u{F075F}" : "\u{F057E}"
-            color: badge.muted ? Theme.accent : Theme.text
+            color: badge.muted ? Theme.alert : Theme.text
             font.family: Theme.font
             font.pixelSize: Math.round(parent.width * 0.7)
         }
