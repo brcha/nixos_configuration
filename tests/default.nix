@@ -416,14 +416,32 @@ in
         touch $out
       '';
 
-      # The shell's palette template still renders with the packaged matugen
-      checks.palette = pkgs.runCommand "palette" { nativeBuildInputs = [ pkgs.matugen pkgs.jq ]; } ''
-        printf '%s\n' '[config]' '[templates.quickshell]' \
-          'input_path = "${../home/apps/matugen/quickshell.json}"' 'output_path = "palette.json"' > config.toml
-        matugen color hex '#82b42b' -c config.toml -m dark -t scheme-tonal-spot
-        jq -e 'length == 8 and all(.[]; test("^#[0-9a-f]{6}$"))' palette.json
-        touch $out
-      '';
+      # Every palette template still renders with the packaged matugen
+      checks.palette =
+        let
+          templates = lib.attrNames (builtins.readDir ../home/apps/matugen);
+          config = (pkgs.formats.toml { }).generate "matugen.toml" {
+            config = { };
+            templates = lib.listToAttrs (map
+              (name: lib.nameValuePair (lib.replaceStrings [ "." ] [ "-" ] name) {
+                input_path = "${../home/apps/matugen}/${name}";
+                output_path = "out/${name}";
+              })
+              templates);
+          };
+        in
+        pkgs.runCommand "palette" { nativeBuildInputs = [ pkgs.matugen pkgs.jq ]; } ''
+          # matugen resolves a relative output path against the configuration's directory
+          cp ${config} config.toml
+          matugen color hex '#82b42b' -c config.toml -m dark -t scheme-tonal-spot
+          jq -e 'length == 8 and all(.[]; test("^#[0-9a-f]{6}$"))' out/quickshell.json
+          for name in ${toString templates}; do
+            # `! cmd` would not stop the script under set -e
+            [ -s "out/$name" ]
+            if grep -F '{{' "out/$name"; then exit 1; fi
+          done
+          touch $out
+        '';
 
       # The keyboard colour script against a fake sysfs: overrides, no keyboard, bad input
       checks.blackwidow-colours = pkgs.runCommand "blackwidow-colours"

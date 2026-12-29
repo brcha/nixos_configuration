@@ -50,6 +50,21 @@ let
       output_path = "${colorsDir}/quickshell.json.new";
       post_hook = "mv ${colorsDir}/quickshell.json.new ${colorsDir}/quickshell.json";
     };
+    templates.hyprland = {
+      input_path = "${./matugen/hyprland.lua}";
+      output_path = "${colorsDir}/hyprland.lua";
+      post_hook = "hyprctl reload";
+    };
+    templates.hyprlock = {
+      input_path = "${./matugen/hyprlock.conf}";
+      output_path = "${colorsDir}/hyprlock.conf";
+    };
+    templates.ghostty = {
+      input_path = "${./matugen/ghostty}";
+      output_path = "${colorsDir}/ghostty";
+      # The Nix wrapper's binary is the process name, cut to 15 characters
+      post_hook = "${pkgs.procps}/bin/pkill -USR2 -x '\\.ghostty-wrappe|ghostty' || true";
+    };
   };
 
   # Bing picture of the day, like Plasma's: the image is saved under its date, so
@@ -201,11 +216,22 @@ in
     programs.hyprlock = {
       enable = true;
       settings = {
-        background = [{ path = lockWallpaper; color = "rgba(25, 20, 20, 1.0)"; }];
+        # hyprlock's own colours until the wallpaper's palette exists
+        "$lockBackground" = "rgba(25, 20, 20, 1.0)";
+        "$fieldInner" = "rgb(dddddd)";
+        "$fieldOuter" = "rgb(111111)";
+        "$fieldFont" = "rgb(000000)";
+        "$fieldCheck" = "rgb(22cc88)";
+        "$fieldFail" = "rgb(cc2222)";
+        "$labelColor" = "rgb(ffffff)";
+        source = "${colorsDir}/hyprlock.conf";
+
+        background = [{ path = lockWallpaper; color = "$lockBackground"; }];
 
         label = [
           {
             text = "$TIME";
+            color = "$labelColor";
             font_size = 64;
             position = "0, 80";
             halign = "center";
@@ -214,6 +240,7 @@ in
           {
             # The click needs the pointer shown, so general.hide_cursor stays off
             text = "$LAYOUT[us,rs]";
+            color = "$labelColor";
             font_size = 20;
             position = "0, -140";
             halign = "center";
@@ -227,9 +254,17 @@ in
           position = "0, -80";
           halign = "center";
           valign = "center";
+          inner_color = "$fieldInner";
+          outer_color = "$fieldOuter";
+          font_color = "$fieldFont";
+          check_color = "$fieldCheck";
+          fail_color = "$fieldFail";
         }];
       };
     };
+
+    # "?" allows the file to be missing
+    programs.ghostty.settings.config-file = "?${colorsDir}/ghostty";
 
     services.hypridle = {
       enable = true;
@@ -395,6 +430,9 @@ in
                   allow_session_lock_restore = true,
               },
           })
+
+          -- Borders and background in the wallpaper's colours, once generated
+          pcall(dofile, "${colorsDir}/hyprland.lua")
 
           local mainMod = "SUPER"
 
