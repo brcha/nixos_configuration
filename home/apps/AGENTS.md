@@ -35,3 +35,4 @@
 - Qt's JavaScript engine has no `Array.prototype.flatMap`.
 - Draw status marks as Nerd Font glyphs, not theme icons: for a name the icon theme lacks it can answer with its own generic icon (`kiconfinder6 <name>` shows which), so two states look the same.
 - Never name a QML file after a Qt Quick Controls type (`Popup`, `Calendar`): it shadows the import.
+- Colours come only from `Theme`: each is a key in `matugen/quickshell.json` with its fallback in `Theme.qml`. `Theme.accent` follows the wallpaper, so a state that warns uses `Theme.alert`.
