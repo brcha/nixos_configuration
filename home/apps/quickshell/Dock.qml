@@ -851,9 +851,9 @@ Scope {
                 height: 2
             }
 
-            // shortcut: as with the bar (see Bar.qml), the dock widening under a
-            // pointer resting on the bottom edge can end this hover; the next
-            // motion restores it within the hide delay
+            // shortcut: the input region changing under a pointer resting on the
+            // bottom edge can end this hover without the pointer leaving; the next
+            // motion restores it within the 300 ms hide delay
             HoverHandler {
                 id: dockHover
 

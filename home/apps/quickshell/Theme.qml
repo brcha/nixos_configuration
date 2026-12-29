@@ -16,7 +16,7 @@ Singleton {
     readonly property string font: "M+2 Nerd Font"
     readonly property int padding: 16
 
-    // The bar: sections attached to the screen edge
+    // The bar: a strip along the top edge
     readonly property int barHeight: 40
     readonly property int barFontSize: 15
     readonly property int barIconSize: 22
