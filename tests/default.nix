@@ -416,6 +416,22 @@ in
         touch $out
       '';
 
+      # The update script's verdict on saved CI job data
+      checks.ci-verdict = pkgs.runCommand "ci-verdict" { nativeBuildInputs = [ pkgs.jq ]; } ''
+        expect() {
+          jq --arg case "$1" '.[$case]' ${./fixtures/ci-jobs.json} | jq -r -f ${../scripts/ci-verdict.jq} > actual
+          printf "$2" | diff - actual
+        }
+        expect never-started 'rerun\t162405355353\tplatform-macos\n'
+        expect failed 'fail\tplatform-macos\n'
+        expect timed-out 'fail\tplatform-macos\n'
+        expect mixed 'fail\tflake-check\n'
+        expect cancelled-while-queued 'fail\tflake-check\nfail\tplatform-macos\n'
+        expect pending 'pending\n'
+        expect passed '''
+        touch $out
+      '';
+
       # Every palette template still renders with the packaged matugen
       checks.palette =
         let
