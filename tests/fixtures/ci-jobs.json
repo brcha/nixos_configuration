@@ -1,0 +1,55 @@
+{
+  "never-started": {
+    "runs": [{"status": "completed"}],
+    "jobs": [
+      {"id":162405266030,"name":"changes","status":"completed","conclusion":"success","runner_id":1000008544,"runner_name":"GitHub Actions 1000008544","steps":[{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"}],"annotations":[]},
+      {"id":162405268742,"name":"vmtest","status":"completed","conclusion":"skipped","runner_id":null,"runner_name":null,"steps":[],"annotations":[]},
+      {"id":162405355353,"name":"platform-macos","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"annotations":[{"annotation_level":"failure","message":"The job was not acquired by Runner of type hosted even after multiple attempts"},{"annotation_level":"notice","message":"Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."}]},
+      {"id":162405355412,"name":"flake-check","status":"completed","conclusion":"success","runner_id":1000008546,"runner_name":"GitHub Actions 1000008546","steps":[{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"}],"annotations":[]}
+    ]
+  },
+  "failed": {
+    "runs": [{"status": "completed"}],
+    "jobs": [
+      {"id":160741344555,"name":"platform-macos","status":"completed","conclusion":"failure","runner_id":1000008220,"runner_name":"GitHub Actions 1000008220","steps":[{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"failure"},{"conclusion":"skipped"},{"conclusion":"skipped"},{"conclusion":"success"},{"conclusion":"success"}],"annotations":[{"annotation_level":"failure","message":"Process completed with exit code 1."},{"annotation_level":"notice","message":"Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."}]}
+    ]
+  },
+  "timed-out": {
+    "runs": [{"status": "completed"}],
+    "jobs": [
+      {"id":160741344555,"name":"platform-macos","status":"completed","conclusion":"cancelled","runner_id":1000008220,"runner_name":"GitHub Actions 1000008220","steps":[{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"cancelled"},{"conclusion":"skipped"},{"conclusion":"skipped"},{"conclusion":"success"},{"conclusion":"success"}],"annotations":[{"annotation_level":"failure","message":"The operation was canceled."}]}
+    ]
+  },
+  "mixed": {
+    "runs": [{"status": "completed"}],
+    "jobs": [
+      {"id":162405355353,"name":"platform-macos","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"annotations":[{"annotation_level":"failure","message":"The job was not acquired by Runner of type hosted even after multiple attempts"},{"annotation_level":"notice","message":"Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."}]},
+      {"id":140030546468,"name":"flake-check","status":"completed","conclusion":"failure","runner_id":1000006189,"runner_name":"GitHub Actions 1000006189","steps":[{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"failure"},{"conclusion":"success"},{"conclusion":"success"}],"annotations":[{"annotation_level":"failure","message":"Process completed with exit code 1."}]}
+    ]
+  },
+  "cancelled-while-queued": {
+    "runs": [{"status": "completed"}],
+    "jobs": [
+      {"id":139526126964,"name":"flake-check","status":"completed","conclusion":"cancelled","runner_id":1000005985,"runner_name":"GitHub Actions 1000005985","steps":[{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"cancelled"},{"conclusion":"success"},{"conclusion":"success"}],"annotations":[{"annotation_level":"failure","message":"The run was canceled by @brcha."},{"annotation_level":"failure","message":"The operation was canceled."}]},
+      {"id":139526126968,"name":"platform-macos","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"annotations":[{"annotation_level":"failure","message":"The run was canceled by @brcha."}]}
+    ]
+  },
+  "pending": {
+    "runs": [{"status": "queued"}],
+    "jobs": [
+      {"id":148606716409,"name":"changes","status":"completed","conclusion":"success","runner_id":1000006790,"runner_name":"GitHub Actions 1000006790","steps":[{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"}],"annotations":[]},
+      {"id":148606717076,"name":"flake-check","status":"completed","conclusion":"success","runner_id":1000006792,"runner_name":"GitHub Actions 1000006792","steps":[{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"}],"annotations":[]},
+      {"id":148606714147,"name":"platform-macos","status":"queued","conclusion":null,"runner_id":null,"runner_name":null,"steps":[],"annotations":[]},
+      {"id":148606816672,"name":"vmtest","status":"completed","conclusion":"skipped","runner_id":null,"runner_name":null,"steps":[],"annotations":[]}
+    ]
+  },
+  "passed": {
+    "runs": [{"status": "completed"}],
+    "jobs": [
+      {"id":148606716409,"name":"changes","status":"completed","conclusion":"success","runner_id":1000006790,"runner_name":"GitHub Actions 1000006790","steps":[{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"}],"annotations":[]},
+      {"id":148606717076,"name":"flake-check","status":"completed","conclusion":"success","runner_id":1000006792,"runner_name":"GitHub Actions 1000006792","steps":[{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"}],"annotations":[]},
+      {"id":148606714147,"name":"platform-macos","status":"completed","conclusion":"success","runner_id":1000006799,"runner_name":"GitHub Actions 1000006799","steps":[{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"},{"conclusion":"success"}],"annotations":[{"annotation_level":"notice","message":"Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."}]},
+      {"id":148606816672,"name":"vmtest","status":"completed","conclusion":"skipped","runner_id":null,"runner_name":null,"steps":[],"annotations":[]}
+    ]
+  }
+}
