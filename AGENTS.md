@@ -62,4 +62,5 @@ NixOS and home-manager configuration (a flake). This file and the subpart files 
 - Skip a required job with an `if:` on the job, never with workflow `paths` filters: a workflow that does not start never reports its check.
 - A file matching the Linux-only pattern in `check.yml` keeps its configuration behind a switch the Darwin platform defaults leave off, or behind `pkgs.stdenv.hostPlatform.isLinux`; otherwise take it out of the pattern.
 - If the flake starts reading a file the `changes` job treats as unread, narrow that rule.
+- `gh pr checks` exits 0 when a check was cancelled, so `scripts/update-flake` takes the CI result from the job data through `scripts/ci-verdict.jq`, never from that exit status.
 - Input updates are committed as `build: update flake inputs`, package bumps as `build: update packages`, both together as `build: update flake inputs and packages`.

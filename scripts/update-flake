@@ -13,11 +13,14 @@
 #   main.
 # - A package whose bump fails stays as it was; the failure is reported again
 #   when the script ends, and the update goes on.
-# - CI fails after the pull request is open: the pull request stays open and
-#   you stay on the branch.
+# - A CI job that no runner picked up is rerun up to five times.
+# - Any other CI failure after the pull request is open, a job cancelled by
+#   hand included: the pull request stays open and you stay on the branch.
 # - Ctrl+C stops the running step and ends the script, with the same cleanup
 #   as a failure at that point.
 set -euo pipefail
+# A failed command inside $(...) must not leave ci_verdict with only some of the jobs
+shopt -s inherit_errexit
 
 branch=build/update-flake-inputs
 
@@ -38,6 +41,26 @@ changed_inputs() {
     | ($b.rev // $b.narHash) as $to
     | select($from != $to)
     | "\(.key): \($from | short) → \($to | short)"'
+}
+
+# What scripts/ci-verdict.jq says about the CI jobs of a commit
+ci_verdict() {
+  local runs run jobs job annotations annotated=
+  runs=$(gh run list --commit "$1" --json databaseId,status)
+  for run in $(jq '.[].databaseId' <<<"$runs"); do
+    jobs=$(gh api "repos/{owner}/{repo}/actions/runs/$run/jobs" --jq '.jobs[]')
+    while read -r job; do
+      [ -n "$job" ] || continue
+      annotations=$(gh api "repos/{owner}/{repo}/check-runs/$(jq .id <<<"$job")/annotations")
+      annotated+=$(jq -c --argjson a "$annotations" '. + {annotations: $a}' <<<"$job")$'\n'
+    done <<<"$jobs"
+  done
+  jq -s --argjson runs "$runs" '{runs: $runs, jobs: .}' <<<"$annotated" | jq -r -f scripts/ci-verdict.jq
+}
+
+# Rises with every rerun of one of the commit's runs
+ci_attempts() {
+  gh run list --commit "$1" --json attempt --jq 'map(.attempt) | add'
 }
 
 # Where the script is, so a failure or Ctrl+C cleans up the right way
@@ -151,7 +174,36 @@ echo "update-flake: waiting for CI to start"
 until [ "$(gh pr checks "$branch" --json name --jq length 2>/dev/null)" -gt 0 ] 2>/dev/null; do
   sleep 10
 done
-gh pr checks "$branch" --watch --fail-fast
+
+sha=$(git rev-parse HEAD)
+reruns=0
+while true; do
+  # This exits 0 for a cancelled check too, so only the verdict says that CI passed
+  gh pr checks "$branch" --watch --fail-fast
+  verdict=$(ci_verdict "$sha")
+  case $verdict in
+    '') break ;;
+    # Right after a rerun the checks listed can still be those of the previous attempt
+    pending) sleep 10 ;;
+    fail*) die "CI failed: $(cut -f2 <<<"$verdict" | paste -sd ' ')" ;;
+    rerun*)
+      [ "$reruns" -lt 5 ] \
+        || die "$(cut -f3 <<<"$verdict" | paste -sd ' ') never started after 5 reruns"
+      reruns=$((reruns + 1))
+      attempts=$(ci_attempts "$sha")
+      # shortcut: one rerun request per job, so a second job of the same run that never started may
+      # be refused while the first one reruns; rerun the run's failed jobs in one request once that
+      # is known to include cancelled jobs
+      while IFS=$'\t' read -r _ job name; do
+        echo "update-flake: $name never started; rerun $reruns of 5"
+        gh run rerun --job "$job"
+      done <<<"$verdict"
+      until [ "$(ci_attempts "$sha")" -gt "$attempts" ]; do
+        sleep 10
+      done
+      ;;
+  esac
+done
 
 pr=$(gh pr view "$branch" --json number --jq .number)
 gh pr merge "$branch" --squash --delete-branch --subject "$subject (#$pr)" --body "$body"
