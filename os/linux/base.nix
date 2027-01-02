@@ -45,6 +45,9 @@ in
 
     # Allow running unpatched binaries
     nix-ld.enable = true;
+
+    # Terminal-only Vim for every user, root included; EDITOR stays as it is
+    vim.enable = true;
   };
 
   # Enable out-of-memory killer
